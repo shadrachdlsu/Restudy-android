@@ -1,0 +1,205 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Setup 1 of 2 (User Setup): nickname, academic load and weekly routine.
+     Combines the wireframe's "Welcome and Identity Setup" and "Life Rhythm and School Week". -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    style="@style/Restudy.Screen"
+    android:fitsSystemWindows="true"
+    android:orientation="vertical"
+    android:paddingStart="24dp"
+    android:paddingTop="32dp"
+    android:paddingEnd="24dp"
+    android:paddingBottom="24dp"
+    tools:context=".SetupActivity">
+
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical">
+
+            <TextView
+                style="@style/Restudy.Pill.Accent"
+                android:text="Setup · 1 of 2" />
+
+            <TextView
+                style="@style/Text.Display"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:text="Welcome and Identity Setup" />
+
+            <TextView
+                style="@style/Text.Body"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="6dp"
+                android:text="Understanding your weekly routine helps us tailor your recovery." />
+
+            <!-- Nickname -->
+            <LinearLayout
+                style="@style/Restudy.Card"
+                android:layout_marginTop="24dp">
+
+                <TextView
+                    style="@style/Restudy.FieldLabel"
+                    android:text="Name / Nickname" />
+
+                <EditText
+                    android:id="@+id/etNickname"
+                    style="@style/Restudy.Input"
+                    android:hint="How should we call you?"
+                    android:importantForAutofill="no"
+                    android:inputType="textPersonName|textCapWords" />
+            </LinearLayout>
+
+            <!-- Academic load: SeekBar 0-4 is shown to the user as 1-5 -->
+            <LinearLayout
+                style="@style/Restudy.Card"
+                android:layout_marginTop="12dp">
+
+                <TextView
+                    style="@style/Restudy.FieldLabel"
+                    android:text="Academic load" />
+
+                <TextView
+                    style="@style/Text.Caption"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="2dp"
+                    android:text="Define your current pressure" />
+
+                <SeekBar
+                    android:id="@+id/seekAcademicLoad"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="12dp"
+                    android:max="4"
+                    android:progress="2" />
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="6dp"
+                    android:orientation="horizontal">
+
+                    <TextView
+                        style="@style/Restudy.ScaleLabel"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:text="Light" />
+
+                    <TextView
+                        android:id="@+id/txtAcademicLoad"
+                        style="@style/Text.Title"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:textSize="14sp"
+                        tools:text="3 · Moderate" />
+
+                    <TextView
+                        style="@style/Restudy.ScaleLabel"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:gravity="end"
+                        android:text="Heavy" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <!-- Life rhythm: when the user studies, rests and feels the most pressure -->
+            <LinearLayout
+                style="@style/Restudy.Card"
+                android:layout_marginTop="12dp">
+
+                <TextView
+                    style="@style/Text.Title"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Life Rhythm and School Week" />
+
+                <TextView
+                    style="@style/Restudy.FieldLabel"
+                    android:layout_marginTop="14dp"
+                    android:text="Deep work" />
+
+                <TextView
+                    style="@style/Text.Caption"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="2dp"
+                    android:text="When do you usually study?" />
+
+                <Spinner
+                    android:id="@+id/spinnerStudyTime"
+                    android:layout_width="match_parent"
+                    android:layout_height="48dp"
+                    android:layout_marginTop="6dp" />
+
+                <TextView
+                    style="@style/Restudy.FieldLabel"
+                    android:layout_marginTop="14dp"
+                    android:text="Recovery" />
+
+                <TextView
+                    style="@style/Text.Caption"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="2dp"
+                    android:text="When do you usually rest?" />
+
+                <Spinner
+                    android:id="@+id/spinnerRestTime"
+                    android:layout_width="match_parent"
+                    android:layout_height="48dp"
+                    android:layout_marginTop="6dp" />
+
+                <TextView
+                    style="@style/Restudy.FieldLabel"
+                    android:layout_marginTop="14dp"
+                    android:text="Cognitive load" />
+
+                <TextView
+                    style="@style/Text.Caption"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="2dp"
+                    android:text="When are your high-stress periods?" />
+
+                <Spinner
+                    android:id="@+id/spinnerStressPeriod"
+                    android:layout_width="match_parent"
+                    android:layout_height="48dp"
+                    android:layout_marginTop="6dp" />
+            </LinearLayout>
+        </LinearLayout>
+    </ScrollView>
+
+    <!-- Back / Continue row -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="16dp"
+        android:orientation="horizontal">
+
+        <TextView
+            android:id="@+id/btnBack"
+            style="@style/Restudy.Button.Outline"
+            android:layout_width="0dp"
+            android:layout_weight="1"
+            android:text="Back" />
+
+        <TextView
+            android:id="@+id/btnContinue"
+            style="@style/Restudy.Button.Primary"
+            android:layout_width="0dp"
+            android:layout_marginStart="10dp"
+            android:layout_weight="2"
+            android:text="Continue" />
+    </LinearLayout>
+</LinearLayout>

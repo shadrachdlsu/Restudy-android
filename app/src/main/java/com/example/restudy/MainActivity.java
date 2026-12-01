@@ -3,12 +3,15 @@ package com.example.restudy;
 import android.content.Intent;
 import android.os.Bundle;
 import android.view.View;
+import android.widget.TextView;
 
 import androidx.activity.EdgeToEdge;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
+
+import com.google.firebase.firestore.DocumentReference;
 
 public class MainActivity extends AppCompatActivity {
     @Override
@@ -17,9 +20,11 @@ public class MainActivity extends AppCompatActivity {
         EdgeToEdge.enable(this);
         setContentView(R.layout.activity_main);
 
-        // Log in anonymously as soon as the app opens, so we have a user id ready
-        // by the time the user saves their first check-in.
-        FirebaseRepo.ensureSignedIn();
+        // Everything in the app is saved under the logged-in user, so nobody logged in -> login screen
+        if (FirebaseRepo.uid() == null) {
+            Navigation.startFresh(this, LoginActivity.class);
+            return;
+        }
 
         // Add the system bar insets on top of the padding set in the XML (keeps the 28dp side margins)
         View root = findViewById(R.id.main);
@@ -37,5 +42,34 @@ public class MainActivity extends AppCompatActivity {
         // Start -> session setup screen
         findViewById(R.id.btnStart).setOnClickListener(v ->
                 startActivity(new Intent(this, SessionActivity.class)));
+
+        // Goals -> the goal screen in "adjust" mode (proposal: Goal Adjustment)
+        findViewById(R.id.btnAdjustGoals).setOnClickListener(v -> {
+            Intent intent = new Intent(this, GoalActivity.class);
+            intent.putExtra(GoalActivity.EXTRA_ADJUST, true);
+            startActivity(intent);
+        });
+
+        // Log out -> back to the login screen, with nothing left in the back stack
+        findViewById(R.id.btnLogout).setOnClickListener(v -> {
+            FirebaseRepo.signOut();
+            Navigation.startFresh(this, LoginActivity.class);
+        });
+
+        showGreeting();
+    }
+
+    /** Reads the nickname from the profile (users/{uid}) and shows "Hi, <nickname>!". */
+    private void showGreeting() {
+        DocumentReference profile = FirebaseRepo.userDoc();
+        if (profile == null) return;
+
+        TextView txtGreeting = findViewById(R.id.txtGreeting);
+        profile.get().addOnSuccessListener(snapshot -> {
+            String nickname = snapshot.getString(FirebaseRepo.FIELD_NICKNAME);
+            if (nickname != null && !nickname.isEmpty()) {
+                txtGreeting.setText("Hi, " + nickname + "!");
+            }
+        });
     }
 }

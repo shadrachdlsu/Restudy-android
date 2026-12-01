@@ -4,8 +4,10 @@ import android.util.Log;
 
 import androidx.annotation.Nullable;
 
+import com.google.android.gms.tasks.Task;
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.auth.FirebaseUser;
+import com.google.firebase.firestore.DocumentReference;
 import com.google.firebase.firestore.FieldValue;
 import com.google.firebase.firestore.FirebaseFirestore;
 import com.google.firebase.firestore.SetOptions;
@@ -17,11 +19,13 @@ import java.util.Map;
  * All Firebase code lives here so the screens only call simple methods.
  *
  * HOW IT WORKS
- * 1. Login: FirebaseAuth.signInAnonymously() creates an invisible account the first time the app
- *    runs and gives it a user id (uid). Firebase remembers that login on the phone, so the same
- *    uid comes back every launch, until the app is uninstalled or its data is cleared.
+ * 1. Login: the user makes an account with an email and password (SignupActivity) and logs in
+ *    with it (LoginActivity). Firebase Auth gives every account a user id (uid) and remembers
+ *    the login on the phone, so the user stays logged in until they press "Log out".
+ *    (Email/Password must be turned on in Firebase console > Authentication > Sign-in method.)
  *
  * 2. Where data goes (Firestore):
+ *      users/{uid}                      <- the profile: nickname, routine, goals, setupDone
  *      users/{uid}/sessions/{sessionId}
  *          createdAt : server timestamp (when the "before" check-in was saved)
  *          before    : { stress: 1-5, mood: 1-5, energy: 1-5, savedAt: timestamp }
@@ -29,16 +33,18 @@ import java.util.Map;
  *    One "session" = one run of the flow: check-in before -> lockdown -> check-in after.
  *    Everything sits under the user's own uid, so the project's Firestore rules protect it:
  *
+ *      rules_version = '2';
  *      match /users/{uid}/{document=**} {
  *        allow read, write: if request.auth != null && request.auth.uid == uid;
  *      }
  *
- *    {document=**} covers every sub-collection, so users/{uid}/sessions/... is allowed.
- *    request.auth is only set after signInAnonymously() succeeds, which is why saveCheckIn()
- *    checks uid() first. Writing to another user's uid would fail with PERMISSION_DENIED.
+ *    With rules_version 2, {document=**} matches users/{uid} itself AND every sub-collection.
+ *    request.auth is only set while someone is logged in, which is why the save methods check
+ *    uid() first. Writing to another user's uid would fail with PERMISSION_DENIED.
  *
  * 3. Saving: we use set(..., SetOptions.merge()). "merge" means writing "after" adds that field
- *    to the existing document without erasing "before" (and vice versa).
+ *    to the existing document without erasing "before" (and vice versa). The profile works the
+ *    same way: saving the goals does not erase the nickname saved earlier.
  *
  * 4. Offline: Firestore keeps a local cache on the phone. If there's no internet, writes are
  *    stored locally and sent automatically once the phone is back online. So we never block the
@@ -48,27 +54,60 @@ public final class FirebaseRepo {
 
     private static final String TAG = "FirebaseRepo";
 
+    // Field names of the profile document users/{uid}. Kept here so every screen uses the same names.
+    public static final String FIELD_NICKNAME = "nickname";
+    public static final String FIELD_ACADEMIC_LOAD = "academicLoad";      // 1 (light) - 5 (heavy)
+    public static final String FIELD_STUDY_TIME = "usualStudyTime";       // Morning/Afternoon/Evening/Night
+    public static final String FIELD_REST_TIME = "usualRestTime";         // Morning/Afternoon/Evening/Night
+    public static final String FIELD_STRESS_PERIOD = "stressPeriod";      // Weekdays/Weekends/Exam weeks/All week
+    public static final String FIELD_CONCERNS = "concerns";               // list of picked concerns
+    public static final String FIELD_FOCUS_GOAL = "focusGoal";            // one of the "Set your focus" goals
+    public static final String FIELD_TIMEFRAME_DAYS = "timeframeDays";    // 3, 7 or 14
+    public static final String FIELD_LOCKDOWN_MINUTES = "lockdownMinutes"; // 15, 30 or 45
+    public static final String FIELD_STUDY_HOURS = "dailyStudyHours";     // daily study goal, 1-12
+    public static final String FIELD_SETUP_DONE = "setupDone";            // true once onboarding is finished
+
     private FirebaseRepo() {}
 
-    /**
-     * Call once when the app opens (MainActivity). Does nothing if already signed in.
-     * Safe to call again; Firebase won't create a second account.
-     */
-    public static void ensureSignedIn() {
-        FirebaseAuth auth = FirebaseAuth.getInstance();
-        if (auth.getCurrentUser() != null) return;
-
-        auth.signInAnonymously()
-                .addOnSuccessListener(r -> Log.d(TAG, "Signed in anonymously: " + r.getUser().getUid()))
-                // Usually means no internet or Anonymous sign-in is disabled in the Firebase console
-                .addOnFailureListener(e -> Log.e(TAG, "Anonymous sign-in failed", e));
-    }
-
-    /** The logged-in user's id, or null if sign-in hasn't finished/failed. */
+    /** The logged-in user's id, or null if nobody is logged in. */
     @Nullable
     public static String uid() {
         FirebaseUser user = FirebaseAuth.getInstance().getCurrentUser();
         return user == null ? null : user.getUid();
+    }
+
+    /** Logs the user out. The next screen should send them back to LoginActivity. */
+    public static void signOut() {
+        FirebaseAuth.getInstance().signOut();
+    }
+
+    /**
+     * The logged-in user's profile document (users/{uid}), or null if nobody is logged in.
+     * Screens call .get() on it to read the profile, e.g. to fill in the goals when adjusting them.
+     */
+    @Nullable
+    public static DocumentReference userDoc() {
+        String uid = uid();
+        if (uid == null) return null;
+        return FirebaseFirestore.getInstance().collection("users").document(uid);
+    }
+
+    /**
+     * Saves some fields of the profile. Only the given fields change (merge), so the setup
+     * screen and the goal screen can each save their own part.
+     *
+     * @return the save Task, so a screen can wait for it (or null if nobody is logged in)
+     */
+    @Nullable
+    public static Task<Void> saveProfile(Map<String, Object> fields) {
+        DocumentReference doc = userDoc();
+        if (doc == null) {
+            Log.w(TAG, "Not logged in, profile not saved");
+            return null;
+        }
+        return doc.set(fields, SetOptions.merge())
+                .addOnSuccessListener(v -> Log.d(TAG, "Profile saved: " + fields.keySet()))
+                .addOnFailureListener(e -> Log.e(TAG, "Saving profile failed", e));
     }
 
     /**
@@ -89,10 +128,8 @@ public final class FirebaseRepo {
     public static void saveCheckIn(String sessionId, boolean isAfter, int stress, int mood, int energy) {
         String uid = uid();
         if (uid == null) {
-            // Not logged in yet (e.g. first launch with no internet). The rules would reject the
-            // write anyway, so try to sign in again and skip this one.
-            Log.w(TAG, "Not signed in, check-in not saved");
-            ensureSignedIn();
+            // Nobody is logged in, so the rules would reject the write anyway. Skip it.
+            Log.w(TAG, "Not logged in, check-in not saved");
             return;
         }
 
