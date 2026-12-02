@@ -8,6 +8,7 @@ public class LockdownSession {
 
     private final long id;
     private final String createdAt;       // "2026-12-03 14:30:00"
+    private final int studyMinutes;
     private final int plannedMinutes;
     private final int actualSeconds;
     private final boolean completed;
@@ -16,12 +17,13 @@ public class LockdownSession {
     private final int beforeStress, beforeMood, beforeBurnout;
     private final int afterStress, afterMood, afterBurnout;
 
-    public LockdownSession(long id, String createdAt, int plannedMinutes, int actualSeconds,
+    public LockdownSession(long id, String createdAt, int studyMinutes, int plannedMinutes, int actualSeconds,
                            boolean completed, String resetUsed, String interruptReason,
                            int beforeStress, int beforeMood, int beforeBurnout,
                            int afterStress, int afterMood, int afterBurnout) {
         this.id = id;
         this.createdAt = createdAt;
+        this.studyMinutes = studyMinutes;
         this.plannedMinutes = plannedMinutes;
         this.actualSeconds = actualSeconds;
         this.completed = completed;
@@ -37,6 +39,7 @@ public class LockdownSession {
 
     public long getId() { return id; }
     public String getCreatedAt() { return createdAt; }
+    public int getStudyMinutes() { return studyMinutes; }
     public int getPlannedMinutes() { return plannedMinutes; }
     public int getActualSeconds() { return actualSeconds; }
     public boolean isCompleted() { return completed; }

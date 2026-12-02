@@ -6,6 +6,11 @@ import android.database.Cursor;
 import android.database.sqlite.SQLiteDatabase;
 import android.database.sqlite.SQLiteOpenHelper;
 
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+
 /**
  * Local SQLite database (restudy.db). The screens read from here to show summaries and history,
  * so they work even without internet. Firestore keeps a backup copy (see FirebaseRepo).
@@ -170,21 +175,40 @@ public class DatabaseHelper extends SQLiteOpenHelper {
                         + "WHERE s.id = ?",
                 new String[]{String.valueOf(sessionId)});
 
-        LockdownSession session = null;
-        if (c.moveToFirst()) {
-            session = new LockdownSession(
-                    c.getLong(c.getColumnIndexOrThrow("id")),
-                    c.getString(c.getColumnIndexOrThrow("created_at")),
-                    getInt(c, "planned_minutes"),
-                    getInt(c, "actual_seconds"),
-                    getInt(c, "completed") == 1,
-                    c.getString(c.getColumnIndexOrThrow("reset_used")),
-                    c.getString(c.getColumnIndexOrThrow("reason")),
-                    getInt(c, "before_stress"), getInt(c, "before_mood"), getInt(c, "before_burnout"),
-                    getInt(c, "after_stress"), getInt(c, "after_mood"), getInt(c, "after_burnout"));
-        }
+        LockdownSession session = c.moveToFirst() ? readSession(c) : null;
         c.close();
         return session;
+    }
+
+    /** All of a user's sessions, newest first (the "Review my entries" list). */
+    public List<LockdownSession> getAllSessions(String userId) {
+        Cursor c = getReadableDatabase().rawQuery(
+                "SELECT s.*, i.reason FROM " + TABLE_SESSIONS + " s "
+                        + "LEFT JOIN " + TABLE_INTERRUPTIONS + " i ON i.session_id = s.id "
+                        + "WHERE s.user_id = ? ORDER BY s.created_at DESC",
+                new String[]{userId});
+
+        List<LockdownSession> sessions = new ArrayList<>();
+        while (c.moveToNext()) {
+            sessions.add(readSession(c));
+        }
+        c.close();
+        return sessions;
+    }
+
+    /** Turns the cursor's current row (sessions + interruption reason) into an object. */
+    private static LockdownSession readSession(Cursor c) {
+        return new LockdownSession(
+                c.getLong(c.getColumnIndexOrThrow("id")),
+                c.getString(c.getColumnIndexOrThrow("created_at")),
+                getInt(c, "study_minutes"),
+                getInt(c, "planned_minutes"),
+                getInt(c, "actual_seconds"),
+                getInt(c, "completed") == 1,
+                c.getString(c.getColumnIndexOrThrow("reset_used")),
+                c.getString(c.getColumnIndexOrThrow("reason")),
+                getInt(c, "before_stress"), getInt(c, "before_mood"), getInt(c, "before_burnout"),
+                getInt(c, "after_stress"), getInt(c, "after_mood"), getInt(c, "after_burnout"));
     }
 
     /**
@@ -215,6 +239,113 @@ public class DatabaseHelper extends SQLiteOpenHelper {
                 getAverage(c, "burnout"));
         c.close();
         return summary;
+    }
+
+    // ---------------------------------------------------------------- reflection
+
+    // Which days to include in the averages (see getAverages)
+    public static final int ALL_DAYS = 0;
+    public static final int WEEKDAYS = 1;
+    public static final int WEEKENDS = 2;
+
+    /**
+     * Keeps one user's rows from the last `days` days (today included).
+     * The second "?" gets a value like "-7 days": date('now', 'localtime', '-7 days') is the
+     * date 7 days ago, so "> that date" keeps the last 7 days.
+     */
+    private static final String IN_PERIOD =
+            "user_id = ? AND date(created_at) > date('now', 'localtime', ?)";
+
+    private static String[] periodArgs(String userId, int days) {
+        return new String[]{userId, "-" + days + " days"};
+    }
+
+    /**
+     * Average before and after check-in answers over the period (proposal: Reflection).
+     * strftime('%w', ...) gives the day of the week: '0' = Sunday ... '6' = Saturday.
+     *
+     * @param dayType ALL_DAYS, WEEKDAYS or WEEKENDS
+     */
+    public CheckInAverages getAverages(String userId, int days, int dayType) {
+        String dayFilter = "";
+        if (dayType == WEEKDAYS) dayFilter = " AND strftime('%w', created_at) NOT IN ('0', '6')";
+        if (dayType == WEEKENDS) dayFilter = " AND strftime('%w', created_at) IN ('0', '6')";
+
+        Cursor c = getReadableDatabase().rawQuery(
+                "SELECT COUNT(*) AS sessions, "
+                        // a session counts as "logged" if any before answer was given
+                        + "SUM(CASE WHEN before_stress IS NOT NULL OR before_mood IS NOT NULL "
+                        + "OR before_burnout IS NOT NULL THEN 1 ELSE 0 END) AS logged, "
+                        + "AVG(before_stress) AS bs, AVG(before_mood) AS bm, AVG(before_burnout) AS bb, "
+                        + "AVG(after_stress) AS as_, AVG(after_mood) AS am, AVG(after_burnout) AS ab "
+                        + "FROM " + TABLE_SESSIONS + " WHERE " + IN_PERIOD + dayFilter,
+                periodArgs(userId, days));
+
+        c.moveToFirst(); // COUNT(*) always returns exactly one row
+        CheckInAverages averages = new CheckInAverages(
+                getInt(c, "sessions"), getInt(c, "logged"),
+                getAverage(c, "bs"), getAverage(c, "bm"), getAverage(c, "bb"),
+                getAverage(c, "as_"), getAverage(c, "am"), getAverage(c, "ab"));
+        c.close();
+        return averages;
+    }
+
+    /**
+     * Days in the period that had at least one session: date ("2026-12-03") -> true if a
+     * lockdown was completed that day, false if every lockdown that day was ended early.
+     */
+    public Map<String, Boolean> getDayResults(String userId, int days) {
+        Cursor c = getReadableDatabase().rawQuery(
+                "SELECT date(created_at) AS day, MAX(completed) AS done "
+                        + "FROM " + TABLE_SESSIONS + " WHERE " + IN_PERIOD
+                        + " GROUP BY day ORDER BY day",
+                periodArgs(userId, days));
+
+        Map<String, Boolean> results = new LinkedHashMap<>(); // keeps the date order
+        while (c.moveToNext()) {
+            results.put(c.getString(c.getColumnIndexOrThrow("day")), getInt(c, "done") == 1);
+        }
+        c.close();
+        return results;
+    }
+
+    /** How often each interruption reason came up in the period, most common first. */
+    public Map<String, Integer> getInterruptionCounts(String userId, int days) {
+        Cursor c = getReadableDatabase().rawQuery(
+                "SELECT reason, COUNT(*) AS times FROM " + TABLE_INTERRUPTIONS
+                        + " WHERE " + IN_PERIOD + " GROUP BY reason ORDER BY times DESC",
+                periodArgs(userId, days));
+
+        Map<String, Integer> counts = new LinkedHashMap<>();
+        while (c.moveToNext()) {
+            counts.put(c.getString(c.getColumnIndexOrThrow("reason")), getInt(c, "times"));
+        }
+        c.close();
+        return counts;
+    }
+
+    /**
+     * Break helpfulness (proposal): the average mood change (after - before) for each quick
+     * reset, best first. Only sessions where both moods were answered are used.
+     */
+    public List<BreakStat> getBreakStats(String userId, int days) {
+        Cursor c = getReadableDatabase().rawQuery(
+                "SELECT COALESCE(reset_used, 'No quick reset') AS reset, "
+                        + "AVG(after_mood - before_mood) AS gain, COUNT(*) AS times "
+                        + "FROM " + TABLE_SESSIONS + " WHERE " + IN_PERIOD
+                        + " AND before_mood IS NOT NULL AND after_mood IS NOT NULL "
+                        + "GROUP BY reset ORDER BY gain DESC",
+                periodArgs(userId, days));
+
+        List<BreakStat> stats = new ArrayList<>();
+        while (c.moveToNext()) {
+            stats.add(new BreakStat(
+                    c.getString(c.getColumnIndexOrThrow("reset")),
+                    c.getDouble(c.getColumnIndexOrThrow("gain")),
+                    getInt(c, "times")));
+        }
+        c.close();
+        return stats;
     }
 
     /** Reads an INTEGER column; NULL comes back as 0 (our "not answered" value). */
