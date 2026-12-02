@@ -1,0 +1,153 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- How did you respond under pressure? Day-by-day completion, check-in logging, interruption
+     reasons and which quick reset helped mood most. PressureActivity fills in every value.
+     Spacing uses margins, not padding: fitsSystemWindows replaces the root's padding with the
+     status/navigation bar size. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    style="@style/Restudy.Screen"
+    android:layout_marginStart="24dp"
+    android:layout_marginTop="32dp"
+    android:layout_marginEnd="24dp"
+    android:layout_marginBottom="24dp"
+    android:fitsSystemWindows="true"
+    android:orientation="vertical"
+    tools:context=".PressureActivity">
+
+    <!-- No scrollbar: it would be drawn over the cards' right border -->
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:scrollbars="none">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical">
+
+            <TextView
+                style="@style/Restudy.Pill.Accent"
+                android:text="Reflection stage" />
+
+            <TextView
+                style="@style/Text.Display"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:text="How did you respond under pressure?" />
+
+            <TextView
+                android:id="@+id/txtSubtitle"
+                style="@style/Text.Body"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="6dp"
+                tools:text="Each circle is one day of your 14-day timeframe." />
+
+            <!-- Day circles (added in PressureActivity) + completion and logging rates -->
+            <LinearLayout
+                style="@style/Restudy.Card"
+                android:layout_marginTop="20dp"
+                android:gravity="center_horizontal">
+
+                <GridLayout
+                    android:id="@+id/gridDays"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:columnCount="7" />
+
+                <TextView
+                    style="@style/Text.Caption"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="10dp"
+                    android:gravity="center"
+                    android:text="Green: completed · Brown: ended early · Grey: no lockdown" />
+
+                <TextView
+                    android:id="@+id/txtCompletionPct"
+                    style="@style/Text.Title"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="14dp"
+                    tools:text="85.7% completion" />
+
+                <TextView
+                    android:id="@+id/txtLoggingPct"
+                    style="@style/Text.Body"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    tools:text="100% of lockdowns had a check-in before" />
+            </LinearLayout>
+
+            <LinearLayout
+                style="@style/Restudy.Card"
+                android:layout_marginTop="12dp">
+
+                <TextView
+                    style="@style/Text.Title"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="What interrupted you" />
+
+                <TextView
+                    android:id="@+id/txtInterruptions"
+                    style="@style/Text.Body"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="6dp" />
+            </LinearLayout>
+
+            <LinearLayout
+                style="@style/Restudy.Card"
+                android:layout_marginTop="12dp">
+
+                <TextView
+                    style="@style/Text.Title"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Which breaks helped your mood" />
+
+                <TextView
+                    android:id="@+id/txtBreaks"
+                    style="@style/Text.Body"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="6dp" />
+            </LinearLayout>
+
+            <LinearLayout
+                style="@style/Restudy.Card"
+                android:layout_marginTop="12dp">
+
+                <TextView
+                    style="@style/Text.Title"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Pattern confidence" />
+
+                <TextView
+                    android:id="@+id/txtConfidence"
+                    style="@style/Text.Body"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="6dp" />
+            </LinearLayout>
+        </LinearLayout>
+    </ScrollView>
+
+    <TextView
+        android:id="@+id/btnReviewEntries"
+        style="@style/Restudy.Button.Primary"
+        android:layout_marginTop="16dp"
+        android:text="Review my entries" />
+
+    <TextView
+        android:id="@+id/btnBackToStart"
+        style="@style/Restudy.Button.Text"
+        android:layout_gravity="center_horizontal"
+        android:layout_marginTop="6dp"
+        android:text="Back to start"
+        android:textColor="@color/on_primary_container" />
+</LinearLayout>

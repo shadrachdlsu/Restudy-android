@@ -67,6 +67,12 @@
         <activity
             android:name=".WhatChangedActivity"
             android:exported="false" />
+        <activity
+            android:name=".PressureActivity"
+            android:exported="false" />
+        <activity
+            android:name=".HistoryActivity"
+            android:exported="false" />
     </application>
 
 </manifest>

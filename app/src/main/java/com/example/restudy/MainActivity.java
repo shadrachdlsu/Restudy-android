@@ -47,6 +47,10 @@ public class MainActivity extends AppCompatActivity {
         findViewById(R.id.btnTodaySummary).setOnClickListener(v ->
                 startActivity(new Intent(this, LockdownSummaryActivity.class)));
 
+        // Reflection over the goal's timeframe (proposal: Reflection)
+        findViewById(R.id.btnReflection).setOnClickListener(v ->
+                startActivity(new Intent(this, ReflectionActivity.class)));
+
         // Goals -> the goal screen in "adjust" mode (proposal: Goal Adjustment)
         findViewById(R.id.btnAdjustGoals).setOnClickListener(v -> {
             Intent intent = new Intent(this, GoalActivity.class);
