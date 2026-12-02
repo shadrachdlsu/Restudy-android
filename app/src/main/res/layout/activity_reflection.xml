@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Reflection: 14-day summary. Values are hard-coded for now. -->
+<!-- Reflection: averages over the goal's timeframe. ReflectionActivity fills in every value from SQLite;
+     the texts here are only previews for the layout editor. -->
 <ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
@@ -21,6 +22,7 @@
             android:text="Reflection stage" />
 
         <TextView
+            android:id="@+id/txtTitle"
             style="@style/Text.Display"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
@@ -28,13 +30,12 @@
             android:text="Your 14-day check-in" />
 
         <TextView
+            android:id="@+id/txtSubtitle"
             style="@style/Text.Body"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="6dp"
             android:text="Here's what your last two weeks are showing." />
-
-        <!-- TODO: compute averages from saved check-ins (hard-coded for now) -->
 
         <!-- Stress -->
         <LinearLayout
@@ -269,7 +270,6 @@
             style="@style/Restudy.Button.Primary"
             android:text="Explore what changed" />
 
-        <!-- TODO: entries history screen -->
         <TextView
             android:id="@+id/btnReviewEntries"
             style="@style/Restudy.Button.Text"
