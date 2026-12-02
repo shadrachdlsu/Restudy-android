@@ -7,7 +7,6 @@ import android.widget.TextView;
 
 import androidx.appcompat.app.AppCompatActivity;
 
-import java.util.Locale;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
@@ -69,8 +68,8 @@ public class LockdownSummaryActivity extends AppCompatActivity {
             return;
         }
 
-        String partOfDay = partOfDay(session.getCreatedAt());
-        String duration = formatClock(session.getActualSeconds());
+        String partOfDay = Format.partOfDay(session.getCreatedAt());
+        String duration = Format.clock(session.getActualSeconds());
 
         if (session.isCompleted()) {
             txtSubtitle.setText("One recovery block completed after requirements.");
@@ -81,9 +80,9 @@ public class LockdownSummaryActivity extends AppCompatActivity {
                     + ":00 | Ended early | " + partOfDay + " session");
         }
 
-        setText(R.id.txtStressChange, change(session.getBeforeStress(), session.getAfterStress()));
-        setText(R.id.txtMoodChange, change(session.getBeforeMood(), session.getAfterMood()));
-        setText(R.id.txtBurnoutChange, change(session.getBeforeBurnout(), session.getAfterBurnout()));
+        setText(R.id.txtStressChange, Format.change(session.getBeforeStress(), session.getAfterStress()));
+        setText(R.id.txtMoodChange, Format.change(session.getBeforeMood(), session.getAfterMood()));
+        setText(R.id.txtBurnoutChange, Format.change(session.getBeforeBurnout(), session.getAfterBurnout()));
         setText(R.id.txtMessage, buildMessage(session));
         setText(R.id.txtFooter, "Today · " + partOfDay + " · After requirement completion");
     }
@@ -92,16 +91,16 @@ public class LockdownSummaryActivity extends AppCompatActivity {
         int lockdowns = today.getSessionCount();
         setText(R.id.txtTodaySessions, lockdowns + (lockdowns == 1 ? " lockdown" : " lockdowns")
                 + " · " + today.getCompletedCount() + " completed");
-        setText(R.id.txtTodayRecovery, formatDuration(today.getRecoverySeconds()) + " of recovery");
+        setText(R.id.txtTodayRecovery, Format.duration(today.getRecoverySeconds()) + " of recovery");
 
         int goalHours = UserPrefs.getDailyStudyHours(this);
-        setText(R.id.txtTodayStudy, formatHours(today.getStudyMinutes()) + " of study · goal "
+        setText(R.id.txtTodayStudy, Format.hours(today.getStudyMinutes()) + " of study · goal "
                 + goalHours + (goalHours == 1 ? " hour" : " hours"));
 
         setText(R.id.txtTodayAverages, "Average after check-in: stress "
-                + formatAverage(today.getAverageStress()) + " · mood "
-                + formatAverage(today.getAverageMood()) + " · burnout "
-                + formatAverage(today.getAverageBurnout()));
+                + Format.average(today.getAverageStress()) + " · mood "
+                + Format.average(today.getAverageMood()) + " · burnout "
+                + Format.average(today.getAverageBurnout()));
     }
 
     /** Feedback about this break: how mood changed and which quick reset was used. */
@@ -111,7 +110,7 @@ public class LockdownSummaryActivity extends AppCompatActivity {
         if (session.isCompleted()) {
             message.append("You paused doomscrolling after finishing work and gave yourself time to recover.");
         } else {
-            message.append("You still protected ").append(formatDuration(session.getActualSeconds()))
+            message.append("You still protected ").append(Format.duration(session.getActualSeconds()))
                     .append(" for recovery. Interruptions happen.");
         }
 
@@ -134,43 +133,7 @@ public class LockdownSummaryActivity extends AppCompatActivity {
         return message.toString();
     }
 
-    // ---------------------------------------------------------------- formatting helpers
-
     private void setText(int viewId, String text) {
         ((TextView) findViewById(viewId)).setText(text);
-    }
-
-    /** "2 → 4", or "–" for an answer that was skipped. */
-    private static String change(int before, int after) {
-        return (before > 0 ? String.valueOf(before) : "–") + " → " + (after > 0 ? String.valueOf(after) : "–");
-    }
-
-    /** 1800 seconds -> "30:00". */
-    private static String formatClock(int seconds) {
-        return String.format(Locale.getDefault(), "%02d:%02d", seconds / 60, seconds % 60);
-    }
-
-    /** 57 seconds -> "57 sec", 1500 seconds -> "25 min" (whole minutes once past one minute). */
-    private static String formatDuration(int seconds) {
-        if (seconds < 60) return seconds + " sec";
-        return (seconds / 60) + " min";
-    }
-
-    /** 150 minutes -> "2.5 hours". */
-    private static String formatHours(int minutes) {
-        double hours = minutes / 60.0;
-        if (minutes % 60 == 0) return (minutes / 60) + (minutes == 60 ? " hour" : " hours");
-        return String.format(Locale.getDefault(), "%.1f hours", hours);
-    }
-
-    /** -1 means no answers yet. */
-    private static String formatAverage(double average) {
-        return average < 0 ? "–" : String.format(Locale.getDefault(), "%.1f", average);
-    }
-
-    /** created_at looks like "2026-12-03 14:30:00"; characters 11-12 are the hour. */
-    private static String partOfDay(String createdAt) {
-        int hour = Integer.parseInt(createdAt.substring(11, 13));
-        return SessionActivity.partOfDay(hour);
     }
 }

@@ -175,9 +175,10 @@ public class GoalActivity extends AppCompatActivity {
 
         // Saves in the background (queued if offline), so we don't wait for it
         FirebaseRepo.saveProfile(goals);
-        // Local copy so the session screens can read the lockdown length right away
+        // Local copy so other screens can read the goals right away
         UserPrefs.saveGoals(this,
-                checkedValue(groupLockdown, LOCKDOWN_IDS, LOCKDOWN_MINUTES), getStudyHours());
+                checkedValue(groupLockdown, LOCKDOWN_IDS, LOCKDOWN_MINUTES), getStudyHours(),
+                checkedValue(groupTimeframe, TIMEFRAME_IDS, TIMEFRAME_DAYS));
 
         if (isAdjusting) {
             Toast.makeText(this, "Goals updated.", Toast.LENGTH_SHORT).show();

@@ -89,15 +89,17 @@ public class LoginActivity extends AppCompatActivity {
     }
 
     /**
-     * Copies the lockdown length and study goal into UserPrefs, so they are right
+     * Copies the lockdown length, study goal and timeframe into UserPrefs, so they are right
      * even on a phone where the user never opened the goal screen.
      */
     private void cacheGoals(DocumentSnapshot snapshot) {
         Long minutes = snapshot.getLong(FirebaseRepo.FIELD_LOCKDOWN_MINUTES);
         Long hours = snapshot.getLong(FirebaseRepo.FIELD_STUDY_HOURS);
+        Long days = snapshot.getLong(FirebaseRepo.FIELD_TIMEFRAME_DAYS);
         UserPrefs.saveGoals(this,
                 minutes != null ? minutes.intValue() : UserPrefs.DEFAULT_LOCKDOWN_MINUTES,
-                hours != null ? hours.intValue() : UserPrefs.DEFAULT_STUDY_HOURS);
+                hours != null ? hours.intValue() : UserPrefs.DEFAULT_STUDY_HOURS,
+                days != null ? days.intValue() : UserPrefs.DEFAULT_TIMEFRAME_DAYS);
     }
 
     // Disables the button while Firebase is working so the user can't tap it twice
