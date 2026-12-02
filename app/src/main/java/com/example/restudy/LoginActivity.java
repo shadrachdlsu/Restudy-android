@@ -10,6 +10,7 @@ import androidx.appcompat.app.AppCompatActivity;
 
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.firestore.DocumentReference;
+import com.google.firebase.firestore.DocumentSnapshot;
 
 /**
  * First screen of the app (the launcher).
@@ -74,6 +75,7 @@ public class LoginActivity extends AppCompatActivity {
 
         profile.get()
                 .addOnSuccessListener(snapshot -> {
+                    cacheGoals(snapshot);
                     Boolean setupDone = snapshot.getBoolean(FirebaseRepo.FIELD_SETUP_DONE);
                     if (Boolean.TRUE.equals(setupDone)) {
                         Navigation.startFresh(this, MainActivity.class);
@@ -84,6 +86,18 @@ public class LoginActivity extends AppCompatActivity {
                 // Could not read the profile (e.g. offline with nothing cached): go home anyway,
                 // the user can still adjust their goals from there.
                 .addOnFailureListener(e -> Navigation.startFresh(this, MainActivity.class));
+    }
+
+    /**
+     * Copies the lockdown length and study goal into UserPrefs, so they are right
+     * even on a phone where the user never opened the goal screen.
+     */
+    private void cacheGoals(DocumentSnapshot snapshot) {
+        Long minutes = snapshot.getLong(FirebaseRepo.FIELD_LOCKDOWN_MINUTES);
+        Long hours = snapshot.getLong(FirebaseRepo.FIELD_STUDY_HOURS);
+        UserPrefs.saveGoals(this,
+                minutes != null ? minutes.intValue() : UserPrefs.DEFAULT_LOCKDOWN_MINUTES,
+                hours != null ? hours.intValue() : UserPrefs.DEFAULT_STUDY_HOURS);
     }
 
     // Disables the button while Firebase is working so the user can't tap it twice

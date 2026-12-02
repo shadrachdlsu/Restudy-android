@@ -43,6 +43,10 @@ public class MainActivity extends AppCompatActivity {
         findViewById(R.id.btnStart).setOnClickListener(v ->
                 startActivity(new Intent(this, SessionActivity.class)));
 
+        // Today's totals (proposal: View Daily Summary)
+        findViewById(R.id.btnTodaySummary).setOnClickListener(v ->
+                startActivity(new Intent(this, LockdownSummaryActivity.class)));
+
         // Goals -> the goal screen in "adjust" mode (proposal: Goal Adjustment)
         findViewById(R.id.btnAdjustGoals).setOnClickListener(v -> {
             Intent intent = new Intent(this, GoalActivity.class);
@@ -57,6 +61,14 @@ public class MainActivity extends AppCompatActivity {
         });
 
         showGreeting();
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        // Refreshed here because the lockdown length can change on the goal screen
+        TextView txtPrompt = findViewById(R.id.txtPrompt);
+        txtPrompt.setText("Protect your recovery for " + UserPrefs.getLockdownMinutes(this) + " minutes.");
     }
 
     /** Reads the nickname from the profile (users/{uid}) and shows "Hi, <nickname>!". */

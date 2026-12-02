@@ -61,6 +61,7 @@
         android:text="Requirements done?" />
 
     <TextView
+        android:id="@+id/txtPrompt"
         style="@style/Text.Body"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
@@ -85,6 +86,13 @@
         android:text="Start"
         android:textColor="@color/text_primary"
         android:textSize="26sp" />
+
+    <TextView
+        android:id="@+id/btnTodaySummary"
+        style="@style/Restudy.Button.Text"
+        android:layout_marginTop="16dp"
+        android:text="View today's summary"
+        android:textColor="@color/on_primary_container" />
 
     <View
         android:layout_width="0dp"
