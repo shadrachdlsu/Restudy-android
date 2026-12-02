@@ -27,9 +27,11 @@ import java.util.Map;
  * 2. Where data goes (Firestore):
  *      users/{uid}                      <- the profile: nickname, routine, goals, setupDone
  *      users/{uid}/sessions/{sessionId}
- *          createdAt : server timestamp (when the "before" check-in was saved)
- *          before    : { stress: 1-5, mood: 1-5, energy: 1-5, savedAt: timestamp }
- *          after     : { stress: 1-5, mood: 1-5, energy: 1-5, savedAt: timestamp }
+ *          createdAt : server timestamp (when the user tapped "Ready to begin")
+ *          before    : { stress: 1-5, mood: 1-5, burnout: 1-5, savedAt: timestamp }
+ *          after     : { stress: 1-5, mood: 1-5, burnout: 1-5, savedAt: timestamp }
+ *          plannedMinutes, studyMinutes, actualSeconds, completed, resetUsed, interruptReason
+ *    This is a backup copy: the app reads sessions from SQLite (DatabaseHelper).
  *    One "session" = one run of the flow: check-in before -> lockdown -> check-in after.
  *    Everything sits under the user's own uid, so the project's Firestore rules protect it:
  *
@@ -125,35 +127,42 @@ public final class FirebaseRepo {
      * @param isAfter   false = "before" field, true = "after" field
      * @param stress    1-5, or 0 if the user didn't pick one (then the value is not saved)
      */
-    public static void saveCheckIn(String sessionId, boolean isAfter, int stress, int mood, int energy) {
-        String uid = uid();
-        if (uid == null) {
-            // Nobody is logged in, so the rules would reject the write anyway. Skip it.
-            Log.w(TAG, "Not logged in, check-in not saved");
-            return;
-        }
-
+    public static void saveCheckIn(String sessionId, boolean isAfter, int stress, int mood, int burnout) {
         // Only store answers the user actually picked
         Map<String, Object> answers = new HashMap<>();
         if (stress > 0) answers.put("stress", stress);
         if (mood > 0) answers.put("mood", mood);
-        if (energy > 0) answers.put("energy", energy);
+        if (burnout > 0) answers.put("burnout", burnout);
         if (answers.isEmpty()) return; // nothing selected, nothing to save
         answers.put("savedAt", FieldValue.serverTimestamp()); // time from Google's server, not the phone
 
         Map<String, Object> doc = new HashMap<>();
         doc.put(isAfter ? "after" : "before", answers);
-        if (!isAfter) doc.put("createdAt", FieldValue.serverTimestamp());
+
+        saveSessionFields(sessionId, doc);
+    }
+
+    /**
+     * Adds fields to the backup copy of a session (users/{uid}/sessions/{sessionId}).
+     * Used for the check-ins and for how the lockdown went (length, reset used, interruption).
+     */
+    public static void saveSessionFields(String sessionId, Map<String, Object> fields) {
+        String uid = uid();
+        if (uid == null || sessionId == null) {
+            // Nobody is logged in, so the rules would reject the write anyway. Skip it.
+            Log.w(TAG, "Not logged in, session not backed up");
+            return;
+        }
 
         FirebaseFirestore.getInstance()
                 .collection("users").document(uid)
                 .collection("sessions").document(sessionId)
-                .set(doc, SetOptions.merge())
+                .set(fields, SetOptions.merge())
                 // These run when the SERVER confirms. Offline, they run later (or never if the
                 // app is closed first); the data is still queued and will upload.
-                .addOnSuccessListener(v -> Log.d(TAG, "Saved " + (isAfter ? "after" : "before")
-                        + " check-in for session " + sessionId))
+                .addOnSuccessListener(v -> Log.d(TAG, "Saved " + fields.keySet()
+                        + " for session " + sessionId))
                 // PERMISSION_DENIED here = the security rules don't match the path above
-                .addOnFailureListener(e -> Log.e(TAG, "Saving check-in failed", e));
+                .addOnFailureListener(e -> Log.e(TAG, "Saving session failed", e));
     }
 }

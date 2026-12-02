@@ -175,7 +175,7 @@
             </LinearLayout>
         </LinearLayout>
 
-        <!-- Energy level -->
+        <!-- Burnout level -->
         <LinearLayout
             style="@style/Restudy.Card"
             android:layout_marginTop="12dp">
@@ -184,11 +184,11 @@
                 style="@style/Text.Title"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Energy level" />
+                android:text="Burnout level" />
 
             <!-- Order matters: dot, line, dot, ... (Java reads dots at even indexes) -->
             <LinearLayout
-                android:id="@+id/scaleEnergy"
+                android:id="@+id/scaleBurnout"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="16dp"
@@ -197,27 +197,27 @@
 
                 <TextView
                     style="@style/Restudy.ScaleDot"
-                    android:contentDescription="Energy level 1 of 5"
+                    android:contentDescription="Burnout level 1 of 5"
                     android:text="1" />
                 <View style="@style/Restudy.ScaleLine" />
                 <TextView
                     style="@style/Restudy.ScaleDot"
-                    android:contentDescription="Energy level 2 of 5"
+                    android:contentDescription="Burnout level 2 of 5"
                     android:text="2" />
                 <View style="@style/Restudy.ScaleLine" />
                 <TextView
                     style="@style/Restudy.ScaleDot"
-                    android:contentDescription="Energy level 3 of 5"
+                    android:contentDescription="Burnout level 3 of 5"
                     android:text="3" />
                 <View style="@style/Restudy.ScaleLine" />
                 <TextView
                     style="@style/Restudy.ScaleDot"
-                    android:contentDescription="Energy level 4 of 5"
+                    android:contentDescription="Burnout level 4 of 5"
                     android:text="4" />
                 <View style="@style/Restudy.ScaleLine" />
                 <TextView
                     style="@style/Restudy.ScaleDot"
-                    android:contentDescription="Energy level 5 of 5"
+                    android:contentDescription="Burnout level 5 of 5"
                     android:text="5" />
             </LinearLayout>
 
@@ -232,7 +232,7 @@
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
-                    android:text="Drained" />
+                    android:text="Doing fine" />
 
                 <TextView
                     style="@style/Restudy.ScaleLabel"
@@ -240,7 +240,7 @@
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
                     android:gravity="end"
-                    android:text="Energized" />
+                    android:text="Burnt out" />
             </LinearLayout>
         </LinearLayout>
 

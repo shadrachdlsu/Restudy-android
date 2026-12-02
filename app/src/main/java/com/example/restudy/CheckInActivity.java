@@ -8,19 +8,27 @@ import android.widget.TextView;
 
 import androidx.appcompat.app.AppCompatActivity;
 
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+
 /**
  * Check-in screen, used before AND after the lockdown.
  * Pass EXTRA_AFTER = true to show the "after" version.
- * "Start"/"Done" saves the picked answers to Firestore (see FirebaseRepo); "Answer later" skips saving.
+ * "Start"/"Done" saves the picked answers to SQLite (DatabaseHelper) and backs them up to
+ * Firestore (FirebaseRepo); "Answer later" skips saving.
  */
 public class CheckInActivity extends AppCompatActivity {
 
     public static final String EXTRA_AFTER = "extra_after";
-    /** Id of the current session, created in SessionActivity and passed screen to screen. */
+    /** Firestore id of the current session, created in SessionActivity and passed screen to screen. */
     public static final String EXTRA_SESSION_ID = "extra_session_id";
+
+    // Database work must not run on the main (UI) thread
+    private final ExecutorService executor = Executors.newSingleThreadExecutor();
 
     private boolean isAfter;
     private String sessionId;
+    private long localId;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -29,37 +37,53 @@ public class CheckInActivity extends AppCompatActivity {
 
         isAfter = getIntent().getBooleanExtra(EXTRA_AFTER, false);
         sessionId = getIntent().getStringExtra(EXTRA_SESSION_ID);
-        if (sessionId == null) sessionId = FirebaseRepo.newSessionId(); // safety net
+        localId = getIntent().getLongExtra(SessionActivity.EXTRA_LOCAL_ID, DatabaseHelper.NO_SESSION);
+        int minutes = getIntent().getIntExtra(SessionActivity.EXTRA_MINUTES,
+                UserPrefs.DEFAULT_LOCKDOWN_MINUTES);
+
+        TextView txtSubtitle = findViewById(R.id.txtSubtitle);
         if (isAfter) {
             ((TextView) findViewById(R.id.txtPhase)).setText("After lockdown");
             ((TextView) findViewById(R.id.txtTitle)).setText("How are you after that?");
-            ((TextView) findViewById(R.id.txtSubtitle))
-                    .setText("A quick check-in after your 30-minute recovery block.");
+            txtSubtitle.setText("A quick check-in after your " + minutes + "-minute recovery block.");
             ((TextView) findViewById(R.id.btnStart)).setText("Done");
+        } else {
+            txtSubtitle.setText("A quick check-in before your " + minutes + "-minute recovery block.");
         }
 
         setupScale(R.id.scaleStress);
         setupScale(R.id.scaleMood);
-        setupScale(R.id.scaleEnergy);
+        setupScale(R.id.scaleBurnout);
 
-        // Start/Done -> save the answers, then move on. Firestore saves in the background
-        // (and queues it if offline), so we don't wait for it to finish.
+        // Start/Done -> save the answers, then move on. Saving runs in the background,
+        // so we don't wait for it to finish.
         findViewById(R.id.btnStart).setOnClickListener(v -> {
-            FirebaseRepo.saveCheckIn(sessionId, isAfter,
-                    selectedValue(R.id.scaleStress),
+            saveAnswers(selectedValue(R.id.scaleStress),
                     selectedValue(R.id.scaleMood),
-                    selectedValue(R.id.scaleEnergy));
+                    selectedValue(R.id.scaleBurnout));
             goNext();
         });
         // Answer later -> nothing saved
         findViewById(R.id.btnAnswerLater).setOnClickListener(v -> goNext());
     }
 
-    // Before -> lockdown, After -> reflection
+    private void saveAnswers(int stress, int mood, int burnout) {
+        // Backup copy in Firestore
+        FirebaseRepo.saveCheckIn(sessionId, isAfter, stress, mood, burnout);
+
+        // Local copy in SQLite (the summary and reflection screens read from here)
+        if (localId != DatabaseHelper.NO_SESSION) {
+            executor.execute(() -> DatabaseHelper.getInstance(this)
+                    .saveCheckIn(localId, isAfter, stress, mood, burnout));
+        }
+    }
+
+    // Before -> lockdown, After -> lockdown summary
     private void goNext() {
-        Class<?> next = isAfter ? ReflectionActivity.class : LockdownActivity.class;
+        Class<?> next = isAfter ? LockdownSummaryActivity.class : LockdownActivity.class;
         Intent intent = new Intent(this, next);
-        intent.putExtra(EXTRA_SESSION_ID, sessionId); // lockdown hands it to the "after" check-in
+        // Pass the session ids and lockdown length along to the next screen
+        intent.putExtras(getIntent());
         startActivity(intent);
         finish();
     }
