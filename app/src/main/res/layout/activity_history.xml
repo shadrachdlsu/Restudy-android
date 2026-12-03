@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Review my entries (proposal: Activity History): every session, newest first.
+     Spacing uses margins, not padding: fitsSystemWindows replaces the root's padding with the
+     status/navigation bar size. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    style="@style/Restudy.Screen"
+    android:layout_marginStart="24dp"
+    android:layout_marginTop="32dp"
+    android:layout_marginEnd="24dp"
+    android:fitsSystemWindows="true"
+    android:orientation="vertical"
+    tools:context=".HistoryActivity">
+
+    <TextView
+        style="@style/Restudy.Pill.Accent"
+        android:text="Activity history" />
+
+    <TextView
+        style="@style/Text.Display"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="12dp"
+        android:text="Your entries" />
+
+    <TextView
+        android:id="@+id/txtCount"
+        style="@style/Text.Body"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="6dp"
+        tools:text="12 lockdowns, newest first." />
+
+    <!-- Shown instead of the list when there are no sessions yet -->
+    <TextView
+        android:id="@+id/txtEmpty"
+        style="@style/Text.Body"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="48dp"
+        android:gravity="center"
+        android:text="No entries yet. Finish a lockdown and it will show up here."
+        android:visibility="gone" />
+
+    <androidx.recyclerview.widget.RecyclerView
+        android:id="@+id/recyclerSessions"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:layout_marginTop="16dp"
+        android:clipToPadding="false"
+        android:paddingBottom="24dp" />
+</LinearLayout>

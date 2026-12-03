@@ -1,26 +1,26 @@
 package com.example.restudy;
 
-import android.content.Intent;
 import android.os.Bundle;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.TextView;
-import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
 
 import java.util.Locale;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
 
-/** Before vs after averages, weekdays / weekends. Values are hard-coded for now. */
+/**
+ * What changed? Average stress, mood and burnout before vs after lockdowns, split into
+ * weekdays and weekends, over the goal's timeframe. Values are read from SQLite.
+ */
 public class WhatChangedActivity extends AppCompatActivity {
-
-    // TODO: compute from saved check-ins. Order: stress before, stress after, mood before,
-    // mood after, burnout before, burnout after (scale 1-5)
-    private static final float[] WEEKDAYS = {3.7f, 3.0f, 2.5f, 3.22f, 3.6f, 3.22f};
-    private static final float[] WEEKENDS = {3.1f, 2.6f, 3.0f, 3.5f, 3.2f, 2.9f};
 
     private static final float MAX_BAR_DP = 140f; // bar height for a value of 5.0
 
+    // Same order as CheckInAverages.toChartValues(): stress before/after, mood before/after,
+    // burnout before/after
     private static final int[] BAR_IDS = {
             R.id.barStressBefore, R.id.barStressAfter,
             R.id.barMoodBefore, R.id.barMoodAfter,
@@ -30,7 +30,11 @@ public class WhatChangedActivity extends AppCompatActivity {
             R.id.valMoodBefore, R.id.valMoodAfter,
             R.id.valBurnoutBefore, R.id.valBurnoutAfter};
 
+    // Database work must not run on the main (UI) thread
+    private final ExecutorService executor = Executors.newSingleThreadExecutor();
+
     private View tabWeekdays, tabWeekends;
+    private CheckInAverages weekdays, weekends; // null until loaded
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -41,36 +45,68 @@ public class WhatChangedActivity extends AppCompatActivity {
         tabWeekends = findViewById(R.id.tabWeekends);
         tabWeekdays.setOnClickListener(v -> showTab(true));
         tabWeekends.setOnClickListener(v -> showTab(false));
-        showTab(true);
 
-        // TODO: timeline screen ("when these changes happened")
-        findViewById(R.id.btnTimeline).setOnClickListener(v ->
-                Toast.makeText(this, "Timeline coming soon.", Toast.LENGTH_SHORT).show());
+        findViewById(R.id.btnBack).setOnClickListener(v -> finish());
 
-        // Back to home; CLEAR_TOP closes the reflection screens so the cycle starts fresh
-        findViewById(R.id.btnBackToStart).setOnClickListener(v -> {
-            Intent intent = new Intent(this, MainActivity.class);
-            intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);
-            startActivity(intent);
-            finish();
+        String userId = FirebaseRepo.uid();
+        if (userId == null) return;
+        int days = UserPrefs.getTimeframeDays(this);
+
+        executor.execute(() -> {
+            DatabaseHelper db = DatabaseHelper.getInstance(this);
+            CheckInAverages weekdayAverages = db.getAverages(userId, days, DatabaseHelper.WEEKDAYS);
+            CheckInAverages weekendAverages = db.getAverages(userId, days, DatabaseHelper.WEEKENDS);
+
+            runOnUiThread(() -> {
+                weekdays = weekdayAverages;
+                weekends = weekendAverages;
+                showTab(true);
+            });
         });
     }
 
     // bg_segment / segment_text handle the selected-tab colors
-    private void showTab(boolean weekdays) {
-        tabWeekdays.setSelected(weekdays);
-        tabWeekends.setSelected(!weekdays);
+    private void showTab(boolean showWeekdays) {
+        tabWeekdays.setSelected(showWeekdays);
+        tabWeekends.setSelected(!showWeekdays);
 
-        float[] values = weekdays ? WEEKDAYS : WEEKENDS;
+        CheckInAverages averages = showWeekdays ? weekdays : weekends;
+        if (averages == null) return; // still loading
+
+        double[] values = averages.toChartValues();
         float density = getResources().getDisplayMetrics().density;
         for (int i = 0; i < values.length; i++) {
+            // No data (-1) -> a flat bar and "–"
+            float value = (float) Math.max(values[i], 0);
             View bar = findViewById(BAR_IDS[i]);
             ViewGroup.LayoutParams lp = bar.getLayoutParams();
-            lp.height = Math.round(values[i] / 5f * MAX_BAR_DP * density);
+            lp.height = Math.max(Math.round(value / 5f * MAX_BAR_DP * density), Math.round(2 * density));
             bar.setLayoutParams(lp);
 
-            ((TextView) findViewById(VALUE_IDS[i]))
-                    .setText(String.format(Locale.getDefault(), "%.2f", values[i]));
+            ((TextView) findViewById(VALUE_IDS[i])).setText(Format.average(values[i]));
         }
+
+        ((TextView) findViewById(R.id.txtInsight))
+                .setText(buildInsight(averages, showWeekdays ? "weekdays" : "weekends"));
+    }
+
+    /** "On weekdays, stress moved lower by 0.7 and mood moved higher by 0.5." */
+    private String buildInsight(CheckInAverages averages, String dayType) {
+        if (averages.getSessionCount() == 0) {
+            return "No lockdowns on " + dayType + " yet in this period.";
+        }
+        String stress = describe("stress", averages.getBeforeStress(), averages.getAfterStress());
+        String mood = describe("mood", averages.getBeforeMood(), averages.getAfterMood());
+        String burnout = describe("burnout", averages.getBeforeBurnout(), averages.getAfterBurnout());
+        return "On " + dayType + ", " + stress + ", " + mood + " and " + burnout + ".";
+    }
+
+    /** "stress moved lower by 0.7", "mood stayed the same" or "burnout has no answers yet". */
+    private static String describe(String name, double before, double after) {
+        if (before < 0 || after < 0) return name + " has no answers yet";
+        double change = after - before;
+        if (Math.abs(change) < 0.05) return name + " stayed the same";
+        return String.format(Locale.getDefault(), "%s moved %s by %.1f",
+                name, change > 0 ? "higher" : "lower", Math.abs(change));
     }
 }

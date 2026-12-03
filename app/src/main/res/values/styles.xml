@@ -205,4 +205,45 @@
         <item name="android:layout_width">28dp</item>
         <item name="android:background">@drawable/bg_bar</item>
     </style>
+
+    <!-- ===== Forms (login, sign up, setup, goals) ===== -->
+    <!-- Small all-caps label above a field, e.g. "EMAIL" -->
+    <style name="Restudy.FieldLabel" parent="">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:fontFamily">sans-serif-medium</item>
+        <item name="android:textSize">11sp</item>
+        <item name="android:textAllCaps">true</item>
+        <item name="android:letterSpacing">0.1</item>
+        <item name="android:textColor">@color/text_primary</item>
+    </style>
+
+    <style name="Restudy.Input" parent="">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">52dp</item>
+        <item name="android:layout_marginTop">8dp</item>
+        <item name="android:background">@drawable/bg_input</item>
+        <item name="android:paddingStart">16dp</item>
+        <item name="android:paddingEnd">16dp</item>
+        <item name="android:fontFamily">sans-serif</item>
+        <item name="android:textSize">15sp</item>
+        <item name="android:textColor">@color/text_primary</item>
+        <item name="android:textColorHint">@color/text_tertiary</item>
+    </style>
+
+    <!-- Radio buttons / checkboxes inside the setup and goal cards -->
+    <style name="Restudy.Choice" parent="">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:fontFamily">sans-serif</item>
+        <item name="android:textSize">14sp</item>
+        <item name="android:textColor">@color/text_primary</item>
+        <item name="buttonTint">@color/primary</item>
+    </style>
+
+    <!-- Outlined "Back" pill on the onboarding screens -->
+    <style name="Restudy.Button.Outline">
+        <item name="android:background">@drawable/bg_outline_pill</item>
+        <item name="android:textColor">@color/text_secondary</item>
+    </style>
 </resources>

@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- What changed: before vs after averages, weekdays / weekends.
-     Bars are plain Views; Java sets their height (value / 5 * chart height). Hard-coded for now. -->
+     Bars are plain Views; Java sets their height (value / 5 * chart height) from SQLite averages. -->
 <ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
@@ -295,7 +295,29 @@
                 android:textSize="14sp" />
         </LinearLayout>
 
-        <!-- Insight -->
+        <!-- Insight: one sentence about the selected tab, written by WhatChangedActivity -->
+        <LinearLayout
+            style="@style/Restudy.Card"
+            android:layout_marginTop="10dp"
+            android:orientation="horizontal">
+
+            <ImageView
+                android:layout_width="20dp"
+                android:layout_height="20dp"
+                android:layout_marginTop="2dp"
+                android:contentDescription="@null"
+                android:src="@drawable/ic_sparkle"
+                app:tint="@color/text_tertiary" />
+
+            <TextView
+                android:id="@+id/txtInsight"
+                style="@style/Text.Body"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="12dp"
+                android:layout_weight="1"
+                tools:text="On weekdays, stress moved lower by 0.7 and mood moved higher by 0.7." />
+        </LinearLayout>
 
         <View
             android:layout_width="0dp"
@@ -303,20 +325,10 @@
             android:layout_weight="1"
             android:minHeight="28dp" />
 
-        <!-- TODO: timeline screen ("when these changes happened") -->
+        <!-- Back to the reflection screen -->
         <TextView
-            android:id="@+id/btnTimeline"
-            style="@style/Restudy.Button.Primary"
-            android:text="See when these changes happened" />
-
-        <!-- Back to home, closes the cycle -->
-        <TextView
-            android:id="@+id/btnBackToStart"
-            style="@style/Restudy.Button.Text"
-            android:layout_gravity="center_horizontal"
-            android:layout_marginTop="6dp"
-            android:gravity="center"
-            android:text="Back to start"
-            android:textColor="@color/on_primary_container" />
+            android:id="@+id/btnBack"
+            style="@style/Restudy.Button.Soft"
+            android:text="Go back" />
     </LinearLayout>
 </ScrollView>

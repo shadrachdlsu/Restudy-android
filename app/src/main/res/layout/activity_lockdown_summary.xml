@@ -1,0 +1,226 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Lockdown summary (proposal: View Daily Summary + Break Helpfulness Rating).
+     Top part: this session, before -> after. Bottom part: today's totals.
+     When opened from the home screen there is no session, so the session cards are hidden.
+     Spacing uses margins, not padding: fitsSystemWindows replaces the root's padding with the
+     status/navigation bar size. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    style="@style/Restudy.Screen"
+    android:layout_marginStart="24dp"
+    android:layout_marginTop="32dp"
+    android:layout_marginEnd="24dp"
+    android:layout_marginBottom="24dp"
+    android:fitsSystemWindows="true"
+    android:orientation="vertical"
+    tools:context=".LockdownSummaryActivity">
+
+    <!-- No scrollbar: it would be drawn over the cards' right border -->
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:scrollbars="none">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_horizontal"
+            android:orientation="vertical">
+
+            <TextView
+                android:id="@+id/txtTitle"
+                style="@style/Text.Display"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:gravity="center"
+                android:text="Your lockdown summary" />
+
+            <TextView
+                android:id="@+id/txtSubtitle"
+                style="@style/Text.Body"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="6dp"
+                android:gravity="center"
+                tools:text="One recovery block completed after requirements." />
+
+            <!-- This session (hidden when there is no session) -->
+            <LinearLayout
+                android:id="@+id/groupSession"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_horizontal"
+                android:orientation="vertical">
+
+                <TextView
+                    android:id="@+id/txtSessionInfo"
+                    style="@style/Restudy.Pill"
+                    android:layout_marginTop="16dp"
+                    android:backgroundTint="@color/primary_container"
+                    android:fontFamily="sans-serif-medium"
+                    android:textColor="@color/on_primary_container"
+                    tools:text="30:00 | Completed | Evening session" />
+
+                <LinearLayout
+                    style="@style/Restudy.Card"
+                    android:layout_marginTop="16dp">
+
+                    <TextView
+                        style="@style/Text.Title"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Before → After" />
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="12dp"
+                    android:orientation="horizontal">
+
+                    <TextView
+                        style="@style/Text.Body"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:text="Stress" />
+
+                    <TextView
+                        android:id="@+id/txtStressChange"
+                        style="@style/Text.Title"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        tools:text="2 → 4" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:orientation="horizontal">
+
+                    <TextView
+                        style="@style/Text.Body"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:text="Mood" />
+
+                    <TextView
+                        android:id="@+id/txtMoodChange"
+                        style="@style/Text.Title"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        tools:text="2 → 4" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:orientation="horizontal">
+
+                    <TextView
+                        style="@style/Text.Body"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:text="Burnout" />
+
+                    <TextView
+                        android:id="@+id/txtBurnoutChange"
+                        style="@style/Text.Title"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        tools:text="2 → 4" />
+                </LinearLayout>
+
+                    <TextView
+                        style="@style/Text.Caption"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="10dp"
+                        android:text="Lower stress and burnout are better. Higher mood is better." />
+                </LinearLayout>
+
+                <!-- Short feedback about this break -->
+                <TextView
+                    android:id="@+id/txtMessage"
+                    style="@style/Restudy.Card"
+                    android:layout_marginTop="12dp"
+                    android:fontFamily="sans-serif"
+                    android:lineSpacingExtra="4sp"
+                    android:textColor="@color/text_primary"
+                    android:textSize="15sp"
+                    tools:text="You paused doomscrolling after finishing work and gave yourself time to recover." />
+            </LinearLayout>
+
+            <!-- Today so far -->
+            <LinearLayout
+                style="@style/Restudy.Card"
+                android:layout_marginTop="12dp"
+                android:background="@drawable/bg_card_tint"
+                android:backgroundTint="@color/leaf_container">
+
+                <TextView
+                    style="@style/Text.Title"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Today so far" />
+
+                <TextView
+                    android:id="@+id/txtTodaySessions"
+                    style="@style/Text.Body"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="10dp"
+                    android:textColor="@color/text_primary" />
+
+                <TextView
+                    android:id="@+id/txtTodayRecovery"
+                    style="@style/Text.Body"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:textColor="@color/text_primary" />
+
+                <TextView
+                    android:id="@+id/txtTodayStudy"
+                    style="@style/Text.Body"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:textColor="@color/text_primary" />
+
+                <TextView
+                    android:id="@+id/txtTodayAverages"
+                    style="@style/Text.Body"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:textColor="@color/text_primary" />
+            </LinearLayout>
+
+            <TextView
+                android:id="@+id/txtFooter"
+                style="@style/Text.Caption"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                android:gravity="center"
+                tools:text="Today · Evening · After requirement completion" />
+        </LinearLayout>
+    </ScrollView>
+
+    <TextView
+        android:id="@+id/btnDone"
+        style="@style/Restudy.Button.Primary"
+        android:layout_marginTop="16dp"
+        android:text="Done" />
+
+    <TextView
+        android:id="@+id/btnReflection"
+        style="@style/Restudy.Button.Outline"
+        android:layout_marginTop="10dp"
+        android:text="See my reflection" />
+</LinearLayout>

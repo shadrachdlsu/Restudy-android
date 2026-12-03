@@ -46,13 +46,12 @@
                 android:layout_marginTop="12dp"
                 android:orientation="horizontal">
 
-                <!-- TODO: set from the current date -->
+                <!-- Set from the current date and time in SessionActivity -->
                 <TextView
                     android:id="@+id/chipDay"
                     style="@style/Restudy.Pill"
                     android:text="Today" />
 
-                <!-- TODO: set from the current time (Morning / Afternoon / Evening) -->
                 <TextView
                     android:id="@+id/chipTime"
                     style="@style/Restudy.Pill"
@@ -65,6 +64,37 @@
                 style="@style/Restudy.Pill"
                 android:layout_marginTop="8dp"
                 android:text="After requirement completion" />
+        </LinearLayout>
+
+        <!-- Study time before this session: feeds the daily summary and the burnout rules.
+             SeekBar 0-23 is shown as 30 minutes - 12 hours, in 30-minute steps. -->
+        <LinearLayout
+            style="@style/Restudy.Card"
+            android:layout_marginTop="16dp">
+
+            <TextView
+                style="@style/Text.Caption"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="How long did you work on this requirement?" />
+
+            <SeekBar
+                android:id="@+id/seekStudyTime"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:max="23"
+                android:progress="3" />
+
+            <TextView
+                android:id="@+id/txtStudyTime"
+                style="@style/Text.Title"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="6dp"
+                android:gravity="center"
+                android:textSize="14sp"
+                tools:text="2 hours" />
         </LinearLayout>
 
         <!-- Lockdown summary -->
@@ -94,6 +124,7 @@
                 android:text="Doomscroll Lockdown" />
 
             <TextView
+                android:id="@+id/txtLockdownLength"
                 style="@style/Text.Body"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"

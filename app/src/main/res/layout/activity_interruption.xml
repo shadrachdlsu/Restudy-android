@@ -1,0 +1,129 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Interrupted lockdown: asks why the user ended early (proposal: Interference Logging).
+     Spacing uses margins, not padding: fitsSystemWindows replaces the root's padding with the
+     status/navigation bar size. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    style="@style/Restudy.Screen"
+    android:layout_marginStart="24dp"
+    android:layout_marginTop="32dp"
+    android:layout_marginEnd="24dp"
+    android:layout_marginBottom="24dp"
+    android:fitsSystemWindows="true"
+    android:orientation="vertical"
+    tools:context=".InterruptionActivity">
+
+    <!-- No scrollbar: it would be drawn over the cards' right border -->
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:scrollbars="none">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical">
+
+            <TextView
+                style="@style/Restudy.Pill.Accent"
+                android:text="Interrupted lockdown" />
+
+            <TextView
+                style="@style/Text.Display"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:text="What interrupted your lockdown?" />
+
+            <TextView
+                style="@style/Text.Body"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="6dp"
+                android:text="Sharing a reason is optional. You can end your lockdown without one." />
+
+            <LinearLayout
+                style="@style/Restudy.Card"
+                android:layout_marginTop="24dp">
+
+                <RadioGroup
+                    android:id="@+id/groupReason"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical">
+
+                    <RadioButton
+                        android:id="@+id/rbFamilyDuty"
+                        style="@style/Restudy.Choice"
+                        android:text="Family duty" />
+
+                    <RadioButton
+                        android:id="@+id/rbOrgWork"
+                        style="@style/Restudy.Choice"
+                        android:text="Org work" />
+
+                    <RadioButton
+                        android:id="@+id/rbGroupWork"
+                        style="@style/Restudy.Choice"
+                        android:text="Group work" />
+
+                    <RadioButton
+                        android:id="@+id/rbIllness"
+                        style="@style/Restudy.Choice"
+                        android:text="Illness" />
+
+                    <RadioButton
+                        android:id="@+id/rbEmergency"
+                        style="@style/Restudy.Choice"
+                        android:text="Emergency" />
+
+                    <RadioButton
+                        android:id="@+id/rbUrgentMessage"
+                        style="@style/Restudy.Choice"
+                        android:text="Urgent message" />
+
+                    <RadioButton
+                        android:id="@+id/rbOther"
+                        style="@style/Restudy.Choice"
+                        android:text="Other" />
+                </RadioGroup>
+
+                <!-- Only shown when "Other" is picked -->
+                <EditText
+                    android:id="@+id/etOtherReason"
+                    style="@style/Restudy.Input"
+                    android:hint="What happened?"
+                    android:importantForAutofill="no"
+                    android:inputType="textCapSentences"
+                    android:visibility="gone" />
+            </LinearLayout>
+
+            <TextView
+                style="@style/Text.Caption"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                android:gravity="center"
+                android:text="Session duration and ended-early status are still saved, even if you skip the reason." />
+        </LinearLayout>
+    </ScrollView>
+
+    <TextView
+        android:id="@+id/btnSaveReason"
+        style="@style/Restudy.Button.Primary"
+        android:layout_marginTop="16dp"
+        android:text="Save reason and end" />
+
+    <TextView
+        android:id="@+id/btnEndWithoutReason"
+        style="@style/Restudy.Button.Outline"
+        android:layout_marginTop="10dp"
+        android:text="End without a reason" />
+
+    <TextView
+        android:id="@+id/btnResume"
+        style="@style/Restudy.Button.Neutral"
+        android:layout_marginTop="10dp"
+        android:text="Resume lockdown" />
+</LinearLayout>

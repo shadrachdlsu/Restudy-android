@@ -1,0 +1,306 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Setup 2 of 2 (Goal Setup), also reused for Goal Adjustment from the home screen.
+     Combines the wireframe's "What Brought You Here Today?", "Set your focus" and
+     "Set Timeframe and Difficulty".
+     Spacing uses margins, not padding: fitsSystemWindows replaces the root's padding with the
+     status/navigation bar size. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    style="@style/Restudy.Screen"
+    android:fitsSystemWindows="true"
+    android:orientation="vertical"
+    android:layout_marginStart="24dp"
+    android:layout_marginTop="32dp"
+    android:layout_marginEnd="24dp"
+    android:layout_marginBottom="24dp"
+    tools:context=".GoalActivity">
+
+    <!-- No scrollbar: it would be drawn over the cards' right border -->
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:scrollbars="none">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical">
+
+            <!-- Text of these three changes in adjust mode (see GoalActivity) -->
+            <TextView
+                android:id="@+id/txtStep"
+                style="@style/Restudy.Pill.Accent"
+                android:text="Setup · 2 of 2" />
+
+            <TextView
+                android:id="@+id/txtTitle"
+                style="@style/Text.Display"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:text="Set your focus" />
+
+            <TextView
+                android:id="@+id/txtSubtitle"
+                style="@style/Text.Body"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="6dp"
+                android:text="Personalize your recovery journey by choosing what matters most." />
+
+            <LinearLayout
+                style="@style/Restudy.Card"
+                android:layout_marginTop="24dp">
+
+                <TextView
+                    style="@style/Text.Title"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="What brought you here today?" />
+
+                <TextView
+                    style="@style/Text.Caption"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="2dp"
+                    android:layout_marginBottom="6dp"
+                    android:text="Pick every area where you'd like more balance." />
+
+                <CheckBox
+                    android:id="@+id/cbStress"
+                    style="@style/Restudy.Choice"
+                    android:text="Stress" />
+
+                <CheckBox
+                    android:id="@+id/cbMood"
+                    style="@style/Restudy.Choice"
+                    android:text="Mood" />
+
+                <CheckBox
+                    android:id="@+id/cbBurnout"
+                    style="@style/Restudy.Choice"
+                    android:text="Burnout" />
+
+                <CheckBox
+                    android:id="@+id/cbProcrastination"
+                    style="@style/Restudy.Choice"
+                    android:text="Procrastination" />
+
+                <CheckBox
+                    android:id="@+id/cbDoomscrolling"
+                    style="@style/Restudy.Choice"
+                    android:text="Doomscrolling after tasks" />
+
+                <CheckBox
+                    android:id="@+id/cbRecovery"
+                    style="@style/Restudy.Choice"
+                    android:text="Recovery after requirements" />
+            </LinearLayout>
+
+            <LinearLayout
+                style="@style/Restudy.Card"
+                android:layout_marginTop="12dp">
+
+                <TextView
+                    style="@style/Text.Title"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Your main goal" />
+
+                <TextView
+                    style="@style/Text.Caption"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="2dp"
+                    android:layout_marginBottom="6dp"
+                    android:text="Choose one to focus on for now." />
+
+                <RadioGroup
+                    android:id="@+id/groupFocusGoal"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:checkedButton="@+id/rbGoalCoping"
+                    android:orientation="vertical">
+
+                    <RadioButton
+                        android:id="@+id/rbGoalCoping"
+                        style="@style/Restudy.Choice"
+                        android:text="Effective coping and recovery" />
+
+                    <RadioButton
+                        android:id="@+id/rbGoalAcademic"
+                        style="@style/Restudy.Choice"
+                        android:text="Academic and admin goals" />
+
+                    <RadioButton
+                        android:id="@+id/rbGoalBalanced"
+                        style="@style/Restudy.Choice"
+                        android:text="Balanced life" />
+
+                    <RadioButton
+                        android:id="@+id/rbGoalEasier"
+                        style="@style/Restudy.Choice"
+                        android:text="Easier times" />
+                </RadioGroup>
+            </LinearLayout>
+
+            <LinearLayout
+                style="@style/Restudy.Card"
+                android:layout_marginTop="12dp">
+
+                <TextView
+                    style="@style/Text.Title"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Timeframe" />
+
+                <TextView
+                    style="@style/Text.Caption"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="2dp"
+                    android:layout_marginBottom="6dp"
+                    android:text="How long is this goal for?" />
+
+                <RadioGroup
+                    android:id="@+id/groupTimeframe"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:checkedButton="@+id/rbWeek1"
+                    android:orientation="horizontal">
+
+                    <RadioButton
+                        android:id="@+id/rbDays3"
+                        style="@style/Restudy.Choice"
+                        android:layout_width="0dp"
+                        android:layout_weight="1"
+                        android:text="3 days" />
+
+                    <RadioButton
+                        android:id="@+id/rbWeek1"
+                        style="@style/Restudy.Choice"
+                        android:layout_width="0dp"
+                        android:layout_weight="1"
+                        android:text="1 week" />
+
+                    <RadioButton
+                        android:id="@+id/rbWeeks2"
+                        style="@style/Restudy.Choice"
+                        android:layout_width="0dp"
+                        android:layout_weight="1"
+                        android:text="2 weeks" />
+                </RadioGroup>
+            </LinearLayout>
+
+            <LinearLayout
+                style="@style/Restudy.Card"
+                android:layout_marginTop="12dp">
+
+                <TextView
+                    style="@style/Text.Title"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Lockdown length" />
+
+                <TextView
+                    style="@style/Text.Caption"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="2dp"
+                    android:layout_marginBottom="6dp"
+                    android:text="How long should one recovery lockdown last?" />
+
+                <RadioGroup
+                    android:id="@+id/groupLockdown"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:checkedButton="@+id/rbMinutes30"
+                    android:orientation="horizontal">
+
+                    <RadioButton
+                        android:id="@+id/rbMinutes15"
+                        style="@style/Restudy.Choice"
+                        android:layout_width="0dp"
+                        android:layout_weight="1"
+                        android:text="15 min" />
+
+                    <RadioButton
+                        android:id="@+id/rbMinutes30"
+                        style="@style/Restudy.Choice"
+                        android:layout_width="0dp"
+                        android:layout_weight="1"
+                        android:text="30 min" />
+
+                    <RadioButton
+                        android:id="@+id/rbMinutes45"
+                        style="@style/Restudy.Choice"
+                        android:layout_width="0dp"
+                        android:layout_weight="1"
+                        android:text="45 min" />
+                </RadioGroup>
+            </LinearLayout>
+
+            <LinearLayout
+                style="@style/Restudy.Card"
+                android:layout_marginTop="12dp">
+
+                <TextView
+                    style="@style/Text.Title"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Daily study goal" />
+
+                <TextView
+                    style="@style/Text.Caption"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="2dp"
+                    android:layout_marginBottom="6dp"
+                    android:text="Studying more than this for several days can lead to burnout." />
+
+                <!-- SeekBar 0-11 is shown to the user as 1-12 hours -->
+                <SeekBar
+                    android:id="@+id/seekStudyHours"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="6dp"
+                    android:max="11"
+                    android:progress="3" />
+
+                <TextView
+                    android:id="@+id/txtStudyHours"
+                    style="@style/Text.Title"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="6dp"
+                    android:gravity="center"
+                    android:textSize="14sp"
+                    tools:text="4 hours a day" />
+            </LinearLayout>
+        </LinearLayout>
+    </ScrollView>
+
+    <!-- Back / Continue row -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="16dp"
+        android:orientation="horizontal">
+
+        <TextView
+            android:id="@+id/btnBack"
+            style="@style/Restudy.Button.Outline"
+            android:layout_width="0dp"
+            android:layout_weight="1"
+            android:text="Back" />
+
+        <TextView
+            android:id="@+id/btnSave"
+            style="@style/Restudy.Button.Primary"
+            android:layout_width="0dp"
+            android:layout_marginStart="10dp"
+            android:layout_weight="2"
+            android:text="Finish setup" />
+    </LinearLayout>
+</LinearLayout>
