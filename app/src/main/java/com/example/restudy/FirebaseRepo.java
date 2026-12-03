@@ -1,18 +1,28 @@
 package com.example.restudy;
 
 import android.util.Log;
+import android.content.Context;
 
 import androidx.annotation.Nullable;
 
 import com.google.android.gms.tasks.Task;
+import com.google.android.gms.tasks.Tasks;
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.auth.FirebaseUser;
 import com.google.firebase.firestore.DocumentReference;
+import com.google.firebase.firestore.DocumentSnapshot;
+import com.google.firebase.firestore.Source;
 import com.google.firebase.firestore.FieldValue;
 import com.google.firebase.firestore.FirebaseFirestore;
 import com.google.firebase.firestore.SetOptions;
 
 import java.util.HashMap;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.concurrent.Executor;
+import java.text.SimpleDateFormat;
+import java.util.Date;
+import java.util.Locale;
 import java.util.Map;
 
 /**
@@ -118,6 +128,46 @@ public final class FirebaseRepo {
      */
     public static String newSessionId() {
         return FirebaseFirestore.getInstance().collection("sessions").document().getId();
+    }
+
+    /** Downloads the signed-in account's backup from the server, then restores missing rows. */
+    public static Task<Integer> restoreSavedSessions(Context context, Executor executor) {
+        String userId = uid();
+        if (userId == null) return Tasks.forException(new IllegalStateException("Please log in first."));
+        Context appContext = context.getApplicationContext();
+        return FirebaseFirestore.getInstance().collection("users").document(userId)
+                .collection("sessions").get(Source.SERVER)
+                .continueWithTask(executor, task -> {
+                    if (!task.isSuccessful()) throw task.getException();
+                    if (!userId.equals(uid())) throw new IllegalStateException("Account changed during sync.");
+                    List<LockdownSession> sessions = new ArrayList<>();
+                    List<String> ids = new ArrayList<>();
+                    for (DocumentSnapshot doc : task.getResult().getDocuments()) {
+                        Date createdAt = doc.getDate("createdAt");
+                        // A check-in-only document has no session date to restore yet.
+                        if (createdAt == null) continue;
+                        String date = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.US).format(createdAt);
+                        sessions.add(new LockdownSession(0, date,
+                                number(doc.get("studyMinutes")), number(doc.get("plannedMinutes")),
+                                number(doc.get("actualSeconds")), Boolean.TRUE.equals(doc.getBoolean("completed")),
+                                doc.getString("resetUsed"), doc.getString("interruptReason"),
+                                answer(doc, "before", "stress"), answer(doc, "before", "mood"),
+                                answer(doc, "before", "burnout"), answer(doc, "after", "stress"),
+                                answer(doc, "after", "mood"), answer(doc, "after", "burnout")));
+                        ids.add(doc.getId());
+                    }
+                    return Tasks.forResult(DatabaseHelper.getInstance(appContext)
+                            .restoreSessions(userId, sessions, ids));
+                });
+    }
+
+    private static int number(Object value) {
+        return value instanceof Number ? ((Number) value).intValue() : 0;
+    }
+
+    private static int answer(DocumentSnapshot doc, String stage, String field) {
+        int value = number(doc.get(stage + "." + field));
+        return value >= 1 && value <= 5 ? value : 0;
     }
 
     /**

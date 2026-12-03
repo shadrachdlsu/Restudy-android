@@ -3,6 +3,7 @@ package com.example.restudy;
 import android.os.Bundle;
 import android.widget.EditText;
 import android.widget.Toast;
+import android.widget.TextView;
 
 import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
@@ -13,11 +14,14 @@ import com.google.firebase.firestore.DocumentReference;
 
 import java.util.HashMap;
 import java.util.Map;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
 
 /** Profile: change the nickname, see the account email, log out. Opened from the home screen. */
 public class ProfileActivity extends AppCompatActivity {
 
     private EditText etName;
+    private final ExecutorService syncExecutor = Executors.newSingleThreadExecutor();
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -42,6 +46,34 @@ public class ProfileActivity extends AppCompatActivity {
         findViewById(R.id.btnSave).setOnClickListener(v -> saveName());
         findViewById(R.id.btnBack).setOnClickListener(v -> finish());
         findViewById(R.id.btnLogout).setOnClickListener(v -> confirmLogout());
+        findViewById(R.id.btnSync).setOnClickListener(v -> syncSavedData());
+    }
+
+    private void syncSavedData() {
+        TextView button = findViewById(R.id.btnSync);
+        TextView status = findViewById(R.id.txtSyncStatus);
+        button.setEnabled(false);
+        button.setText("Syncing…");
+        status.setText("Fetching your saved sessions. Keep your internet connection on.");
+        FirebaseRepo.restoreSavedSessions(this, syncExecutor)
+                .addOnCompleteListener(this, task -> {
+                    button.setEnabled(true);
+                    button.setText("Sync saved data");
+                    if (task.isSuccessful()) {
+                        int count = task.getResult();
+                        status.setText(count == 0 ? "Sync complete. No missing saved sessions found."
+                                : "Restored " + count + (count == 1 ? " session." : " sessions.")
+                                + " Open Your entries to review them.");
+                    } else {
+                        status.setText("Couldn’t sync. Check your connection and try again. Your local entries are safe.");
+                    }
+                });
+    }
+
+    @Override
+    protected void onDestroy() {
+        super.onDestroy();
+        syncExecutor.shutdown();
     }
 
     private void saveName() {

@@ -166,6 +166,53 @@ public class DatabaseHelper extends SQLiteOpenHelper {
 
     // ---------------------------------------------------------------- reading
 
+    /** Restore missing cloud entries only. Existing local sessions may have pending offline edits. */
+    public int restoreSessions(String userId, List<LockdownSession> sessions, List<String> cloudIds) {
+        SQLiteDatabase db = getWritableDatabase();
+        int restored = 0;
+        db.beginTransaction();
+        try {
+            for (int i = 0; i < sessions.size(); i++) {
+                String cloudId = cloudIds.get(i);
+                try (Cursor c = db.query(TABLE_SESSIONS, new String[]{"id"},
+                        "user_id = ? AND firestore_id = ?", new String[]{userId, cloudId},
+                        null, null, null)) {
+                    if (c.moveToFirst()) continue;
+                }
+                LockdownSession session = sessions.get(i);
+                ContentValues values = new ContentValues();
+                values.put("user_id", userId);
+                values.put("firestore_id", cloudId);
+                values.put("created_at", session.getCreatedAt());
+                values.put("planned_minutes", session.getPlannedMinutes());
+                values.put("study_minutes", session.getStudyMinutes());
+                values.put("actual_seconds", session.getActualSeconds());
+                values.put("completed", session.isCompleted() ? 1 : 0);
+                values.put("reset_used", session.getResetUsed());
+                putAnswer(values, "before_stress", session.getBeforeStress());
+                putAnswer(values, "before_mood", session.getBeforeMood());
+                putAnswer(values, "before_burnout", session.getBeforeBurnout());
+                putAnswer(values, "after_stress", session.getAfterStress());
+                putAnswer(values, "after_mood", session.getAfterMood());
+                putAnswer(values, "after_burnout", session.getAfterBurnout());
+                long localId = db.insertOrThrow(TABLE_SESSIONS, null, values);
+                if (session.getInterruptReason() != null) {
+                    ContentValues interruption = new ContentValues();
+                    interruption.put("session_id", localId);
+                    interruption.put("user_id", userId);
+                    interruption.put("reason", session.getInterruptReason());
+                    interruption.put("created_at", session.getCreatedAt());
+                    db.insertOrThrow(TABLE_INTERRUPTIONS, null, interruption);
+                }
+                restored++;
+            }
+            db.setTransactionSuccessful();
+        } finally {
+            db.endTransaction();
+        }
+        return restored;
+    }
+
     /** Reads one session, or returns null if there is no row with that id. */
     public LockdownSession getSession(long sessionId) {
         // LEFT JOIN adds the interruption reason (NULL if the lockdown wasn't interrupted)

@@ -1,5 +1,6 @@
 package com.example.restudy;
 
+import android.content.Intent;
 import android.os.Bundle;
 import android.view.View;
 import android.view.ViewGroup;
@@ -46,6 +47,8 @@ public class WhatChangedActivity extends AppCompatActivity {
         tabWeekdays.setOnClickListener(v -> showTab(true));
         tabWeekends.setOnClickListener(v -> showTab(false));
 
+        findViewById(R.id.btnTimeline).setOnClickListener(v ->
+                startActivity(new Intent(this, PressureActivity.class)));
         findViewById(R.id.btnBack).setOnClickListener(v -> finish());
 
         String userId = FirebaseRepo.uid();

@@ -34,7 +34,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="16dp"
-            android:text="Profile" />
+            android:text="Profile &amp; preferences" />
 
         <LinearLayout
             style="@style/Restudy.Card"
@@ -64,6 +64,32 @@
                 android:importantForAutofill="no"
                 android:inputType="none"
                 android:textColor="@color/text_secondary" />
+        </LinearLayout>
+
+        <LinearLayout
+            style="@style/Restudy.Card"
+            android:layout_marginTop="16dp">
+
+            <TextView
+                style="@style/Text.Title"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Restore saved data" />
+
+            <TextView
+                android:id="@+id/txtSyncStatus"
+                style="@style/Text.Body"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:accessibilityLiveRegion="polite"
+                android:text="Pull older sessions backed up to this account, including from another phone. Existing entries stay as they are. Internet is required." />
+
+            <TextView
+                android:id="@+id/btnSync"
+                style="@style/Restudy.Button.Primary"
+                android:layout_marginTop="16dp"
+                android:text="Sync saved data" />
         </LinearLayout>
 
         <!-- Save and Log out side by side -->
