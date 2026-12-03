@@ -327,8 +327,14 @@
 
         <!-- Back to the reflection screen -->
         <TextView
+            android:id="@+id/btnTimeline"
+            style="@style/Restudy.Button.Primary"
+            android:text="View my daily activity" />
+
+        <TextView
             android:id="@+id/btnBack"
             style="@style/Restudy.Button.Soft"
+            android:layout_marginTop="12dp"
             android:text="Go back" />
     </LinearLayout>
 </ScrollView>
