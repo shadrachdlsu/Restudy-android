@@ -14,6 +14,7 @@ import androidx.appcompat.app.AppCompatActivity;
  * "What interrupted your lockdown?" (proposal: Interference Logging).
  * Opened by LockdownActivity with an ActivityResultLauncher:
  * - "Save reason and end" -> RESULT_OK with the reason in EXTRA_REASON
+ * - "End without a reason" -> RESULT_OK without a reason; no reason is stored
  * - "Resume lockdown" / Back -> RESULT_CANCELED, the lockdown keeps going
  */
 public class InterruptionActivity extends AppCompatActivity {
@@ -36,9 +37,16 @@ public class InterruptionActivity extends AppCompatActivity {
                 etOtherReason.setVisibility(checkedId == R.id.rbOther ? View.VISIBLE : View.GONE));
 
         findViewById(R.id.btnSaveReason).setOnClickListener(v -> saveReason());
+        findViewById(R.id.btnEndWithoutReason).setOnClickListener(v -> endWithoutReason());
 
         // Resume -> RESULT_CANCELED (the default), so LockdownActivity keeps counting
         findViewById(R.id.btnResume).setOnClickListener(v -> finish());
+    }
+
+    private void endWithoutReason() {
+        // Ignore any selected/typed answer when the user chooses not to share it.
+        setResult(RESULT_OK, new Intent());
+        finish();
     }
 
     private void saveReason() {

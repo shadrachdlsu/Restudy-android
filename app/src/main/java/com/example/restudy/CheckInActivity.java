@@ -15,7 +15,7 @@ import java.util.concurrent.Executors;
  * Check-in screen, used before AND after the lockdown.
  * Pass EXTRA_AFTER = true to show the "after" version.
  * "Start"/"Done" saves the picked answers to SQLite (DatabaseHelper) and backs them up to
- * Firestore (FirebaseRepo); "Answer later" skips saving.
+ * Firestore (FirebaseRepo); "Skip check-in" skips saving, even if answers were selected.
  */
 public class CheckInActivity extends AppCompatActivity {
 
@@ -63,7 +63,7 @@ public class CheckInActivity extends AppCompatActivity {
                     selectedValue(R.id.scaleBurnout));
             goNext();
         });
-        // Answer later -> nothing saved
+        // Skip check-in -> no answers saved, including any selected before skipping
         findViewById(R.id.btnAnswerLater).setOnClickListener(v -> goNext());
     }
 

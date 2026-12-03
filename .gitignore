@@ -13,3 +13,6 @@
 .externalNativeBuild
 .cxx
 local.properties
+
+# Firebase Android configuration is supplied locally for each environment.
+/app/google-services.json

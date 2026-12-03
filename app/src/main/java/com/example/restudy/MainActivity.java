@@ -58,13 +58,14 @@ public class MainActivity extends AppCompatActivity {
             startActivity(intent);
         });
 
-        // Log out -> back to the login screen, with nothing left in the back stack
-        findViewById(R.id.btnLogout).setOnClickListener(v -> {
-            FirebaseRepo.signOut();
-            Navigation.startFresh(this, LoginActivity.class);
-        });
+        // Past entries (proposal: Activity history)
+        findViewById(R.id.btnEntries).setOnClickListener(v ->
+                startActivity(new Intent(this, HistoryActivity.class)));
 
-        showGreeting();
+        // Profile: nickname, email and log out
+        findViewById(R.id.btnProfile).setOnClickListener(v ->
+                startActivity(new Intent(this, ProfileActivity.class)));
+
     }
 
     @Override
@@ -73,6 +74,8 @@ public class MainActivity extends AppCompatActivity {
         // Refreshed here because the lockdown length can change on the goal screen
         TextView txtPrompt = findViewById(R.id.txtPrompt);
         txtPrompt.setText("Protect your recovery for " + UserPrefs.getLockdownMinutes(this) + " minutes.");
+        // Also refreshed here so a nickname changed on the profile screen shows right away
+        showGreeting();
     }
 
     /** Reads the nickname from the profile (users/{uid}) and shows "Hi, <nickname>!". */

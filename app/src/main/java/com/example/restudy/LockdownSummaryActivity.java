@@ -75,7 +75,9 @@ public class LockdownSummaryActivity extends AppCompatActivity {
             txtSubtitle.setText("One recovery block completed after requirements.");
             setText(R.id.txtSessionInfo, duration + " | Completed | " + partOfDay + " session");
         } else {
-            txtSubtitle.setText("Ended early: " + session.getInterruptReason() + ".");
+            String reason = session.getInterruptReason();
+            txtSubtitle.setText(reason == null ? "Ended early. No reason shared."
+                    : "Ended early: " + reason + ".");
             setText(R.id.txtSessionInfo, duration + " of " + session.getPlannedMinutes()
                     + ":00 | Ended early | " + partOfDay + " session");
         }

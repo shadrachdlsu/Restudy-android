@@ -1,62 +1,105 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Home: greeting + goals/log out, logo, one short prompt, one big action. -->
+<!-- Home: Goals and Profile icon buttons, logo, greeting, one big Start, then a row of buttons. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/main"
     style="@style/Restudy.Screen"
     android:gravity="center_horizontal"
     android:orientation="vertical"
-    android:paddingStart="28dp"
-    android:paddingEnd="28dp"
+    android:paddingStart="20dp"
+    android:paddingEnd="20dp"
+    android:paddingBottom="16dp"
     tools:context=".MainActivity">
 
-    <!-- Top bar: greeting on the left, goal adjustment and log out on the right -->
+    <!-- Top bar: Goals on the left, Profile on the right -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="12dp"
-        android:gravity="center_vertical"
         android:orientation="horizontal">
 
-        <TextView
-            android:id="@+id/txtGreeting"
-            style="@style/Text.Title"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:ellipsize="end"
-            android:maxLines="1"
-            android:text="Hi!" />
-
-        <TextView
+        <LinearLayout
             android:id="@+id/btnAdjustGoals"
-            style="@style/Restudy.Button.Text"
-            android:paddingStart="10dp"
-            android:paddingEnd="10dp"
-            android:text="Goals"
-            android:textColor="@color/on_primary_container" />
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:clickable="true"
+            android:contentDescription="Goals"
+            android:focusable="true"
+            android:gravity="center_horizontal"
+            android:orientation="vertical">
 
-        <TextView
-            android:id="@+id/btnLogout"
-            style="@style/Restudy.Button.Text"
-            android:paddingStart="10dp"
-            android:paddingEnd="0dp"
-            android:text="Log out" />
+            <ImageView
+                style="@style/Restudy.IconTile"
+                android:background="@drawable/bg_button_soft"
+                android:importantForAccessibility="no"
+                android:src="@drawable/ic_flag"
+                app:tint="@color/on_primary_container" />
+
+            <TextView
+                style="@style/Text.Caption"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:text="Goals" />
+        </LinearLayout>
+
+        <View
+            android:layout_width="0dp"
+            android:layout_height="0dp"
+            android:layout_weight="1" />
+
+        <LinearLayout
+            android:id="@+id/btnProfile"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:clickable="true"
+            android:contentDescription="Profile"
+            android:focusable="true"
+            android:gravity="center_horizontal"
+            android:orientation="vertical">
+
+            <ImageView
+                style="@style/Restudy.IconTile"
+                android:background="@drawable/bg_button_soft"
+                android:importantForAccessibility="no"
+                android:src="@drawable/ic_person"
+                app:tint="@color/on_primary_container" />
+
+            <TextView
+                style="@style/Text.Caption"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:text="Profile" />
+        </LinearLayout>
     </LinearLayout>
 
     <ImageView
-        android:layout_width="220dp"
+        android:layout_width="200dp"
         android:layout_height="wrap_content"
-        android:layout_marginTop="40dp"
+        android:layout_marginTop="16dp"
         android:adjustViewBounds="true"
         android:contentDescription="Restudy — Rest + Study"
         android:src="@drawable/logo_restudy" />
 
     <TextView
+        android:id="@+id/txtGreeting"
         style="@style/Text.Title"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_marginTop="56dp"
+        android:layout_marginTop="32dp"
+        android:ellipsize="end"
+        android:maxLines="1"
+        android:text="Hi!" />
+
+    <TextView
+        style="@style/Text.Title"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
         android:gravity="center"
         android:text="Requirements done?" />
 
@@ -87,29 +130,44 @@
         android:textColor="@color/text_primary"
         android:textSize="26sp" />
 
-    <!-- Links to today's totals and to the reflection screens -->
-    <LinearLayout
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="16dp"
-        android:orientation="horizontal">
-
-        <TextView
-            android:id="@+id/btnTodaySummary"
-            style="@style/Restudy.Button.Text"
-            android:text="Today's summary"
-            android:textColor="@color/on_primary_container" />
-
-        <TextView
-            android:id="@+id/btnReflection"
-            style="@style/Restudy.Button.Text"
-            android:text="My reflection"
-            android:textColor="@color/on_primary_container" />
-    </LinearLayout>
-
     <View
         android:layout_width="0dp"
         android:layout_height="0dp"
         android:layout_weight="1" />
 
+    <!-- Bottom row: reflection, today's summary, past entries -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal">
+
+        <TextView
+            android:id="@+id/btnReflection"
+            style="@style/Restudy.Button.Soft"
+            android:layout_width="0dp"
+            android:layout_height="48dp"
+            android:layout_weight="1"
+            android:text="Reflection"
+            android:textSize="14sp" />
+
+        <TextView
+            android:id="@+id/btnTodaySummary"
+            style="@style/Restudy.Button.Soft"
+            android:layout_width="0dp"
+            android:layout_height="48dp"
+            android:layout_marginStart="8dp"
+            android:layout_marginEnd="8dp"
+            android:layout_weight="1"
+            android:text="Today"
+            android:textSize="14sp" />
+
+        <TextView
+            android:id="@+id/btnEntries"
+            style="@style/Restudy.Button.Soft"
+            android:layout_width="0dp"
+            android:layout_height="48dp"
+            android:layout_weight="1"
+            android:text="Entries"
+            android:textSize="14sp" />
+    </LinearLayout>
 </LinearLayout>

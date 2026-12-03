@@ -41,7 +41,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="6dp"
-                android:text="This helps explain what happened without judging your progress." />
+                android:text="Sharing a reason is optional. You can end your lockdown without one." />
 
             <LinearLayout
                 style="@style/Restudy.Card"
@@ -105,7 +105,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="16dp"
                 android:gravity="center"
-                android:text="Interruptions are part of real student life." />
+                android:text="Session duration and ended-early status are still saved, even if you skip the reason." />
         </LinearLayout>
     </ScrollView>
 
@@ -116,8 +116,14 @@
         android:text="Save reason and end" />
 
     <TextView
-        android:id="@+id/btnResume"
+        android:id="@+id/btnEndWithoutReason"
         style="@style/Restudy.Button.Outline"
+        android:layout_marginTop="10dp"
+        android:text="End without a reason" />
+
+    <TextView
+        android:id="@+id/btnResume"
+        style="@style/Restudy.Button.Neutral"
         android:layout_marginTop="10dp"
         android:text="Resume lockdown" />
 </LinearLayout>

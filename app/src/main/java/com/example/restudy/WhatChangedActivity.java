@@ -1,6 +1,5 @@
 package com.example.restudy;
 
-import android.content.Intent;
 import android.os.Bundle;
 import android.view.View;
 import android.view.ViewGroup;
@@ -47,17 +46,7 @@ public class WhatChangedActivity extends AppCompatActivity {
         tabWeekdays.setOnClickListener(v -> showTab(true));
         tabWeekends.setOnClickListener(v -> showTab(false));
 
-        // "See when these changes happened" -> day-by-day view
-        findViewById(R.id.btnTimeline).setOnClickListener(v ->
-                startActivity(new Intent(this, PressureActivity.class)));
-
-        // Back to home; CLEAR_TOP closes the reflection screens so the cycle starts fresh
-        findViewById(R.id.btnBackToStart).setOnClickListener(v -> {
-            Intent intent = new Intent(this, MainActivity.class);
-            intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);
-            startActivity(intent);
-            finish();
-        });
+        findViewById(R.id.btnBack).setOnClickListener(v -> finish());
 
         String userId = FirebaseRepo.uid();
         if (userId == null) return;

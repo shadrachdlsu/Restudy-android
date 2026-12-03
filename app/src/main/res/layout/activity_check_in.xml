@@ -261,6 +261,6 @@
             android:layout_gravity="center_horizontal"
             android:layout_marginTop="6dp"
             android:gravity="center"
-            android:text="Answer later" />
+            android:text="Skip check-in" />
     </LinearLayout>
 </ScrollView>

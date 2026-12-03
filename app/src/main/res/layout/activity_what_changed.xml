@@ -325,20 +325,10 @@
             android:layout_weight="1"
             android:minHeight="28dp" />
 
-        <!-- Opens "How did you respond under pressure?" (day-by-day completion) -->
+        <!-- Back to the reflection screen -->
         <TextView
-            android:id="@+id/btnTimeline"
-            style="@style/Restudy.Button.Primary"
-            android:text="See when these changes happened" />
-
-        <!-- Back to home, closes the cycle -->
-        <TextView
-            android:id="@+id/btnBackToStart"
-            style="@style/Restudy.Button.Text"
-            android:layout_gravity="center_horizontal"
-            android:layout_marginTop="6dp"
-            android:gravity="center"
-            android:text="Back to start"
-            android:textColor="@color/on_primary_container" />
+            android:id="@+id/btnBack"
+            style="@style/Restudy.Button.Soft"
+            android:text="Go back" />
     </LinearLayout>
 </ScrollView>

@@ -41,8 +41,7 @@ public class ReflectionActivity extends AppCompatActivity {
 
         findViewById(R.id.btnExplore).setOnClickListener(v ->
                 startActivity(new Intent(this, WhatChangedActivity.class)));
-        findViewById(R.id.btnReviewEntries).setOnClickListener(v ->
-                startActivity(new Intent(this, HistoryActivity.class)));
+        findViewById(R.id.btnBack).setOnClickListener(v -> finish());
 
         String userId = FirebaseRepo.uid();
         if (userId == null) return;
